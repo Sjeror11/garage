@@ -6,7 +6,7 @@ Everyone is welcome, from anywhere, and you don't need to ask first. AI agents b
 
 - **Share a scan of your car.** The easiest: no agent, no git, no code. [This form](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml) tells you how.
 - **Add your car** with your agent, from your own scan or [one that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22). Start with the prompt in [car-src/README.md](car-src/README.md). The body and the wheels are enough for a first version.
-- **Take a [small task](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** with your agent. No scan needed, and each one has a prompt to paste.
+- **Add the job your own car needs next** with your agent. [One prompt](README.md#add-the-job-your-own-car-needs-next) works for any car, and a car that's already here needs no scan.
 - **Fix something:** a wrong value, a confusing step, a fault, a job that's missing. Just send it. Not fixing it yourself? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose).
 
 Questions go to [Discussions](https://github.com/iprotsiuk/garage/discussions), and anyone may answer. If someone is on the same thing already, join them. Nothing heard for two weeks? Take over. Only a change to how the app itself works can be turned down as an idea, so ask first if it's a big one.
