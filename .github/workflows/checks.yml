@@ -1,4 +1,5 @@
-# Data, files and every page of the app, on main and on open pull requests. The same checks as ./update.py.
+# Files, and data and every page of the cars that a change can affect, on main and on open pull requests. The same checks as ./update.py,
+# where cars_to_check() picks the cars. This always runs and reports, because `approve` waits for it: with no car to check it takes under a minute.
 # Never downloads the .blend sources. The app's models come from the cache; only changed ones are downloaded.
 name: Checks
 on:
@@ -9,6 +10,7 @@ on:
     paths-ignore: ['**.md']
 permissions:
   contents: read
+  checks: read                                       # on main: what has already passed
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
@@ -40,6 +42,8 @@ jobs:
           path: .git/lfs/objects
           key: models-${{ steps.models.outputs.key }}
       - run: ./update.py ci
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: node scripts/test-cars.mjs                  # a new car made with the guide's commands works
         env:
           APP: ${{ github.workspace }}

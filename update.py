@@ -18,6 +18,9 @@
 --accept   save even though the checks found something new. Broken data and errors in the app always stop the update."""
 import argparse, base64, concurrent.futures as cf, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 
+if os.name == 'nt' and not sys.flags.utf8_mode:                                      # Windows reads files in the computer's own encoding otherwise
+    sys.exit(subprocess.call([sys.executable, '-X', 'utf8', *sys.argv]))
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGE = {'slug': '341302d6-9b11-43c9-90df-47ff10bf3afe', 'artifact_title': 'garage', 'shared_live': 'public'}
 FIRST = 'mx5-mazdaspeed-2005'                                                        # the car the app opens with. Its 3D files are in Git LFS and its Blender sources have checks
@@ -32,6 +35,7 @@ SHARED = os.environ.get('GARAGE_SHARED', '/mnt/project-files/garage-app')       
 LFS = ('.blend', '.glb.txt', '.xz')                                                  # as in .gitattributes
 RELEASE = '3d-files'                                                                 # the GitHub release with a copy of each 3D file, named by its checksum
 FILES = f'https://github.com/{REPO}/releases/download/{RELEASE}/'
+NPM = shutil.which('npm') or 'npm'                                                   # on Windows it is npm.cmd
 MB = 1024 * 1024
 CAR_FILE, CAR_ALL = 24, 40                                                           # MB, the 3D files of a car in cars/: one, and all together. They stay in the history of every clone
 TRAILERS = [l for l in os.environ.get('GARAGE_TRAILERS', '').split('|') if l]        # lines for the end of each commit message
@@ -233,7 +237,7 @@ def build(model):
     models([f'{CAR}/model'])
     for d in (SOURCES, 'scripts'):
         if not os.path.isdir(f'{ROOT}/{d}/node_modules'):
-            run('npm', 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/{d}')
+            run(NPM, 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/{d}')
     ms = f'{ROOT}/{SOURCES}'
     os.makedirs(f'{ms}/work', exist_ok=True)
     os.makedirs(f'{ms}/out', exist_ok=True)
@@ -258,7 +262,9 @@ def build(model):
 def joins(top):
     """The first car's data/joins.js comes from the joints and the parts. Never edited or merged by hand."""
     os.makedirs(f'{top}/{SOURCES}/work', exist_ok=True)
-    run('sh', 'model/regen_joins.sh', f'{top}/{CAR}', cwd=f'{top}/{SOURCES}')
+    src = f'{top}/{SOURCES}'                                                         # as model/regen_joins.sh, but without a shell, for Windows
+    run('node', 'model/dump.mjs', f'../../../{CAR}', 'work/app.json', cwd=src)       # from dump.mjs's own folder: Windows can't import a path with a drive
+    run(sys.executable, '-X', 'utf8', 'model/joins_app.py', 'work/app.json', f'{top}/{CAR}/data', cwd=src)
 
 
 # ---- checks: errors always stop, anything else is compared with checks/known.json
@@ -318,7 +324,7 @@ def check_files():
 
 def tools():
     if not os.path.isdir(f'{ROOT}/scripts/node_modules/eslint'):              # clones from before it was there get it too
-        run('npm', 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/scripts')
+        run(NPM, 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/scripts')
 
 
 def page_parts():
@@ -326,7 +332,7 @@ def page_parts():
 
 
 def ci():
-    """On GitHub, for every push: files, data and every page. The 3D sources are checked by "save" and "check", which have the .blend files."""
+    """On GitHub, for every push: files, and data and every page of the cars it can affect. The 3D sources are checked by "save" and "check", which have the .blend files."""
     bad, notes = check_files()
     joins(ROOT)
     b, s = check_app()
@@ -353,24 +359,67 @@ def read_known():
 
 def cars():
     """The keys of the cars in cars/, as cars/index.js lists them."""
-    r = run('node', '--input-type=module', '-e', f"import c from '{ROOT}/cars/index.js'; console.log(JSON.stringify(c))", ok=True)
+    r = run('node', '--input-type=module', '-e', "import c from './cars/index.js'; console.log(JSON.stringify(c))", ok=True)
     if r.returncode:
         stop('cars/index.js cannot be read: ' + r.stdout[-300:])
     return json.loads(r.stdout)
 
 
+NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|package)')      # no page of the app can look different after a change to these
+FOR_SEARCH = re.compile(r'<title>[^<]*</title>|<meta name="(?:description|claude:search)" content="[^"]*">')
+
+
+def borrowed(car):
+    """The files of other cars that this one imports, and what those import."""
+    todo = [f'{d}/{f}' for d, _, fs in os.walk(f'{ROOT}/cars/{car}/data') for f in fs if f.endswith('.js')]
+    seen = set(todo)
+    for p in todo:
+        if os.path.exists(p):
+            new = {os.path.normpath(f'{os.path.dirname(p)}/{m}') for m in re.findall(r"""(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]""", open(p).read())} - seen
+            seen |= new
+            todo += new
+    return {f for p in seen if not (f := os.path.relpath(p, ROOT).replace(os.sep, '/')).startswith(f'cars/{car}/')}
+
+
+def last_checked(start):
+    """The newest commit on main, from `start` back, that GitHub's check has passed, itself or as the pull request it brought in."""
+    for l in git('log', '--first-parent', '-20', '--format=%H %P', start).strip().split('\n'):
+        sha, *parents = l.split()
+        if checked(sha) == 'success' or any(content(p) == content(sha) and checked(p) == 'success' for p in parents[1:]):
+            return sha
+
+
+def only_adds(old, new):
+    """The list of cars got new lines at its end, and is otherwise the same."""
+    end = old.rindex('];')
+    return new.startswith(old[:end]) and new.endswith(old[end:]) and len(new) >= len(old)
+
+
 def cars_to_check():
-    """All cars, or only those of a branch that changes nothing but other cars than the first, whose lists they share. So nobody downloads the first car's 3D files to add another one."""
-    everyone = [c['id'] for c in cars()]
-    base = git('merge-base', 'origin/main', 'HEAD', ok=True)
-    if base.returncode:
+    """The cars whose pages can look different after what has changed: often one, or none for a text. All of them for a change to the app itself, or if nothing has changed."""
+    everyone, on_github = [c['id'] for c in cars()], 'GITHUB_ACTIONS' in os.environ
+    fork = git('merge-base', 'origin/main', 'HEAD', ok=True)
+    base = fork.returncode == 0 and fork.stdout.strip()
+    if base and on_github:                                   # its result counts as proof for everything, so it covers all that hasn't passed yet, also what main got from others
+        base = last_checked(base)
+    if not base:
         return everyone
     git('add', '-A')
-    changed = [f for f in git('diff', '--cached', '--name-only', '--no-renames', '-z', base.stdout.strip()).split('\0') if f and not f.endswith('.md')]
-    own = {m[1] for f in changed if (m := re.match(r'(?:cars|car-src)/([^/]+)/', f))}
-    if own and FIRST not in own and all(re.match(r'(cars|car-src)/|checks/known\.json$', f) for f in changed):
-        return [k for k in everyone if k in own]
-    return everyone
+    changed = [f for f in git('diff', '--cached', '--name-only', '--no-renames', '-z', base).split('\0') if f]
+    if not changed and not on_github:
+        return everyone
+    which, uses = set(), {k: borrowed(k) for k in everyone}
+    for f in changed:
+        if f == JOINS or NO_PAGE.match(f):                   # the joins follow from other files, which count themselves
+            continue
+        if f == 'index.html' and os.path.exists(f'{ROOT}/{f}') and FOR_SEARCH.sub('', git('show', f'{base}:{f}')) == FOR_SEARCH.sub('', open(f'{ROOT}/{f}').read()):
+            continue
+        own = re.match(r'(?:cars|car-src)/([^/]+)/', f)
+        if own:
+            which |= {own[1]} | {k for k in everyone if f in uses[k]}
+        elif f != 'cars/index.js' or not only_adds(git('show', f'{base}:{f}'), open(f'{ROOT}/{f}').read()):
+            return everyone
+    return [k for k in everyone if k in which]
 
 
 def check_cars():
@@ -391,7 +440,7 @@ def check_cars():
             bad.append(f'cars/{k}/model: {sum(size.values()):.0f} MB, {CAR_ALL} is the most for one car')
     keys = [c['id'] for c in cars()]
     bad += [f'cars/index.js: {k} is there twice' for k in {k for k in keys if keys.count(k) > 1}]
-    bad += [f'cars/{d} is not in cars/index.js' for d in os.listdir(f'{ROOT}/cars') if os.path.isdir(f'{ROOT}/cars/{d}') and d not in keys]
+    bad += [f'cars/{d} is not in cars/index.js' for d in os.listdir(f'{ROOT}/cars') if os.path.isdir(f'{ROOT}/cars/{d}') and d not in (*keys, 'shared')]
     return bad, []
 
 
@@ -414,7 +463,7 @@ def check_app():
     if bad:
         return bad, notes
     n, which = page_parts(), cars_to_check()
-    print('cars checked:', ', '.join(which), flush=True)
+    print('cars checked:', ', '.join(which) or 'none, no page can look different', flush=True)
     with cf.ThreadPoolExecutor(n + 1) as ex:
         for j in [ex.submit(check_data, c) for c in which] + [ex.submit(check_pages, k, n, FIRST) for k in range(n) if FIRST in which] + [ex.submit(check_pages, 0, 1, c) for c in which if c != FIRST]:
             b, s = j.result()
@@ -659,6 +708,8 @@ def publish_list(v):
             size = 0
         calls[-1].append(f)
         size += n
+    if len(calls[-1]) + len(gone) > 250:                             # publish_files counts what it removes too
+        calls.append([])
     print(f'\nTO PUBLISH {v} (live now: {now}). ' + ('' if page_id() else 'Get base_version from list_files. ') + 'Call publish_files' + (f' {len(calls)} times, in this order' if len(calls) > 1 else '') + ':')
     for i, c in enumerate(calls):
         last = i == len(calls) - 1

@@ -381,26 +381,34 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     border(); mark(); settle(true);
   }
 
-  // ---- clicking parts: a click is a press that doesn't travel
-  const ray = new THREE.Raycaster(), at = new THREE.Vector2(); let down = null;
-  canvas.addEventListener('pointerdown', e => { down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; });
-  canvas.addEventListener('pointermove', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down = null; });
-  addEventListener('pointerup', e => { const click = down && e.target === canvas && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 4; down = null; if (!click) return; const r = canvas.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top); });
+  // ---- clicking parts: a click is a press that doesn't travel. A finger is less steady and less exact than a mouse
+  const ray = new THREE.Raycaster(), at = new THREE.Vector2(); let down = null; const isTouch = e => e.pointerType === 'touch', slack = e => isTouch(e) ? 10 : 4;
+  // fingers on the car. One turns it, but only once it has travelled too far for a tap. Two zoom at the place between them and move, and what is left of them doesn't turn
+  const fingers = new Map(); let tap = null;
+  function touch(e) { if (e.isPrimary) fingers.clear(); fingers.set(e.pointerId, e); controls.zoomSpeed = 1; controls.rotateSpeed = 0; if (fingers.size === 2) { const [a, b] = fingers.values(); aimAt((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); } }
+  canvas.addEventListener('pointerdown', e => { if (isTouch(e)) touch(e); else controls.rotateSpeed = 1; down = e.button === 0 && (!isTouch(e) || fingers.size === 1) ? { x: e.clientX, y: e.clientY } : null; }, true);
+  canvas.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, e); if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) <= slack(e)) return; down = null; if (isTouch(e)) controls.rotateSpeed = Math.min(1, canvas.clientHeight / 600); });
+  // a second tap at the same place zooms to the part of the first one, also when its details have opened there in the meantime
+  const twice = (e, click) => { const again = tap && (click || e.target !== canvas) && e.timeStamp - tap.timeStamp < 350 && Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) < 30; tap = !again && click ? e : null; if (again && sel) frameUp(sel.id); return again; };
+  addEventListener('pointerup', e => { const click = down && e.target === canvas && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= slack(e); down = null; fingers.delete(e.pointerId); if (isTouch(e) && twice(e, click) || !click) return; const r = canvas.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top, slack(e)); });
+  addEventListener('pointercancel', e => { down = null; fingers.delete(e.pointerId); });
   const named = o => { while (o && !nodes[o.name]) o = o.parent; return o; }; // meshes with several materials sit one level down
   // nearest thing on the ray that is really there: not taken off, not see-through
   const solid = () => { const out = []; for (const n in nodes) if (nodes[n].visible && !faint(n)) for (const m of nodes[n].meshes) if (!m.userData.thin) out.push(m); return out; };
   function strike(list) { const h = ray.intersectObjects(list, false)[0]; if (!h) return null; const n = named(h.object).name; return { id: owner[n] || null, point: h.point.clone(), node: n }; }
   const hitNode = (x, y) => { at.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2); ray.setFromCamera(at, camera); const h = ray.intersectObjects(solid(), false)[0]; return h ? named(h.object).name : null; };
-  function under0(x, y) {
+  function under0(x, y, near = 4) {
     const list = solid(), cast = (dx, dy) => { at.set((x + dx) / canvas.clientWidth * 2 - 1, 1 - (y + dy) / canvas.clientHeight * 2); ray.setFromCamera(at, camera); return strike(list); };
     let hit = cast(0, 0);
     // thin hoses are hard to hit: look a little around the pointer before settling for a panel or nothing
-    if (!hit?.id || panels.has(hit.id)) for (const [dx, dy] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const h = cast(dx, dy); if (h?.id && !panels.has(h.id)) { hit = h; break; } }
+    if (!hit?.id || panels.has(hit.id)) for (const [dx, dy] of [[near, 0], [-near, 0], [0, near], [0, -near]]) { const h = cast(dx, dy); if (h?.id && !panels.has(h.id)) { hit = h; break; } }
+    // a finger beside the small part that a step is about means that part
+    const id = near > 4 && !sel && step?.part; if (id && hit?.id !== id && size[id] / camera.position.distanceTo(middle[id]) / Math.tan(camera.fov * Math.PI / 360) * canvas.clientHeight / 2 < 44) for (let i = 0; i < 16; i++) { const h = cast(Math.cos(i * Math.PI / 4) * (i < 8 ? 9 : 18), Math.sin(i * Math.PI / 4) * (i < 8 ? 9 : 18)); if (h?.id === id) { hit = h; break; } }
     if (!hit?.id && trace && !iso) { let best = 15; const v = new THREE.Vector3(); for (const n of trace) if (nodes[n].visible) for (const c of cloudsOf(nodes[n])) for (let i = 0; i < c.n; i++) { v.fromArray(c.p, i * 3); const q = v.clone().project(camera), d = q.z < 1 ? Math.hypot((q.x + 1) / 2 * canvas.clientWidth - x, (1 - q.y) / 2 * canvas.clientHeight - y) : 99; if (d < best) { best = d; hit = { id: owner[n], node: n, point: v.clone() }; } } }
     return hit;
   }
-  function pick(x, y) {
-    const hit = under0(x, y); if (hit?.id && !one && nodes[pair(hit.node)]) { clearLight(); side(hit.node.endsWith('_r') && !parts[hit.id].nodes.includes(hit.node) ? '_r' : ''); }
+  function pick(x, y, near) {
+    const hit = under0(x, y, near); if (hit?.id && !one && nodes[pair(hit.node)]) { clearLight(); side(hit.node.endsWith('_r') && !parts[hit.id].nodes.includes(hit.node) ? '_r' : ''); }
     onPick?.(hit?.id || null, hit?.point);
   }
 
@@ -478,6 +486,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }

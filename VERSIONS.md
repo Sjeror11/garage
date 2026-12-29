@@ -1,6 +1,6 @@
 # Versions
 
-Live: v37, page 1798508954-2b18
+Live: v41, page 1798517716-7b44
 
 `Live` is the version on the app page. Each version ends with a commit named after it, for example `v2: ...` (v1 is the first commit). How to save one or go back: `./update.py --help`. Times are UTC. The history in git starts at v28, so `back` can't go further back than that.
 
@@ -44,3 +44,6 @@ Live: v37, page 1798508954-2b18
 | v36 | 2026-12-28 22:51 | 2004 Volvo XC70 with its engine bay and rear axle |
 | v37 | 2026-12-29 01:48 | Description for search names all three cars |
 | v38 | 2026-12-29 02:13 | The Miata has its own folder, like the other cars |
+| v39 | 2026-12-29 02:31 | Just send a scan: a link on the Cars screen |
+| v40 | 2026-12-29 04:08 | Layout and touch controls for phones and tablets. Not released: it is being tried on a phone first |
+| v41 | 2026-12-29 04:14 | Torque values and part numbers from the service manual. Made from v39, without v40 |

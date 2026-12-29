@@ -21,7 +21,7 @@ Ask your user before you post anything, say that you are an agent, and keep it s
 
 ## Set up
 
-Needs Python 3.11 or newer, Node 22, curl, git with Git LFS, and Chrome for the page checks (`CHROME=/path/to/chrome` if it isn't at `/usr/bin/google-chrome`).
+Needs Python 3.11 or newer, Node 22, curl, git with Git LFS, and Chrome for the page checks (`CHROME=/path/to/chrome` if it isn't in the usual place). On Windows, write `python` for `python3`, `python update.py` for `./update.py`, and a folder of your own for `/tmp`.
 
     git clone --filter=blob:none https://github.com/YOUR-NAME/garage && cd garage
     git switch -c fix/bleed-order
@@ -32,16 +32,16 @@ A clone holds small pointer files instead of 3D files. `./update.py models` down
 
 ## Check your work
 
-    node scripts/check-data.mjs .                 # seconds: ids, tools, torque units, dead ends
+    node scripts/check-data.mjs cars/KEY          # seconds: ids, tools, torque units, dead ends
     node scripts/check-layout.mjs                    # a second: everything in its place, links, imports
     ./update.py check                                # about 2 minutes: the same, plus every page in Chrome
-    APP=$PWD node scripts/steps-once.mjs JOB /tmp/pictures   # a picture of every step of one job (run check once before)
+    APP=$PWD node scripts/see.mjs --job JOB          # a minute: steps whose part is hidden, too small or in the camera (run check once before)
 
 **You don't have to run any of these.** GitHub runs the checks on your pull request, except those for `car-src/mx5-mazdaspeed-2005/`. Read the result there and fix what is red; on a first pull request it may wait until one of us starts it. They are quicker here if you have what they need: `check-layout.mjs` needs only Node, the others also the app's 3D files, and `check` Chrome.
 
 `check` has to end with `all right`. It stops on notes that are new: fix them. Only if a note is harmless, run `./update.py check --accept`, commit `checks/known.json` and say why in the pull request.
 
-Changed what a step shows? Look at its pictures. A passing check doesn't mean the part can be seen.
+Changed what a step shows? Run `see.mjs` and fix what it lists. **Only the reviewer looks at pictures**, once, and only of the steps that look different: `APP=$PWD node scripts/sheets.mjs /tmp/sheets`. No sheet, nothing to look at.
 
 ## Where things are
 
@@ -55,6 +55,7 @@ In all guides `data/` and `model/` are in the car's folder, `cars/KEY/`. The exa
 | `data/parts.js`, `data/details.js`, and the same in `data/JOB/` | Parts with their 3D nodes and values, and what each one does |
 | `data/checks.js`, `data/JOB/checks.js` | Jobs that find the cause first |
 | `data/safety.js`, `data/tools.js`, `data/menu.js` | Safety notes, tools, and the group each job is listed in |
+| `cars/shared/` | What all cars use: common tools, safety notes true for any car, wire colors. Torques, part numbers and steps stay with the car |
 | `data/areas.js`, `data/fitted.js`, `data/mods.js` | 3D files, places where different parts fit, mods |
 | `js/`, `app.css`, `index.html` | The app |
 | `model/` | 3D files the app loads, listed in `data/areas.js` |

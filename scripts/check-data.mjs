@@ -1,6 +1,6 @@
 // Checks the data of one car: node check-data.mjs FOLDER [job, job ...], where FOLDER is cars/KEY
-import fs from 'fs';import path from 'path';
-const A=path.resolve(process.argv[2]),only=process.argv.slice(3),m=async f=>(await import(A+'/data/'+f+'.js'));
+import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
+const A=path.resolve(process.argv[2]),only=process.argv.slice(3),m=async f=>(await import(pathToFileURL(A+'/data/'+f+'.js')));
 const [P,D,R,J,S,C]=(await Promise.all(['parts','details','procedures','jobs','safety','checks'].map(m))).map(x=>x.default);const {areas,files}=await m('areas'),F=(await m('fitted')).default,T=(await m('tools')).default;
 let bad=0;const no=(...a)=>{bad++;console.log('WRONG',...a)};
 const part=(w,...L)=>{for(const p of L.flat())if(p&&!P[p])no(w,'no part',p)};

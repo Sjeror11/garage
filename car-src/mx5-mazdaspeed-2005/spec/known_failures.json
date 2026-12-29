@@ -407,48 +407,484 @@
   0,
   "the socket has no hole, seen only when the part in it is hidden"
  ],
- "steps: BLOCKED | fitCapDriver 3: roofCapScrew": [
-  1.16,
+ "steps: BLOCKED | adjustLatch 3: roofLatchProtector": [
+  0.25,
   "moves through another part in the app, path to be fixed"
  ],
- "steps: BLOCKED | fitCapPassenger 3: roofCapScrewR": [
-  1.16,
+ "steps: BLOCKED | barFrontFeet 5: rollBarFrontPlates": [
+  11.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barHeadrest 1: rollBarPadding": [
+  1.83,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barIn 1: rollBar": [
+  20.39,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barIn 3: rollBarReelBolts": [
+  8.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barIn 4: rollBarTowerBolts": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barIn 6: rollBarGuides": [
+  11.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barRearFeet 4: rollBarRearPlates": [
+  5.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barRearFeet 6: rollBarRearBolts": [
+  3.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barReels 1: beltRetractorBolt": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barShelfOpen 2: rearEndMat": [
+  58.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barShelfOpen 4: fuelTankCover": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 1: scuffPlate": [
+  62.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 2: beltlineCover": [
+  3.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 3: seamingWelt": [
+  8.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 5: beltUpperBolt": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 6: beltGuide": [
+  8.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOff 9: quarterTrim": [
+  9.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 10: rollBarTrimFront": [
+  21.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 11: rollBarBezels": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 12: seamingWelt": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 13: scuffPlate": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 14: beltlineCover": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 4: rollBarTankCover": [
+  27.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 6: rollBarMat": [
+  58.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barTrimsOn 9: rollBarTrimRear": [
+  18.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | barWindbreaker 3: speaker_housing": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | buildCenterPanel 2: dash_airbag_switch": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | buildCenterPanel 3: dash_lighter_socket": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | cleanTrunkPlug 1: lock_trunk_actuator_plug": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | cutUndertray 2: trayOffcutD": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | drainCoolant 1: radiatorCap": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | fitCluster 2: clusterNew": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | fitLidCatch 1: conlock_stay": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | fitMirrorGlass 1: mirror_glass_holder": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | fitUnderCover 1: underTray": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | fitWaterPump 6: waterPump": [
+  3.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | lowerFront 6: jackFront": [
+  2.25,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | moveAcCompressor 2: acCompressor": [
-  4.19,
+  9.95,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | movePsPump 2: psPump": [
+  4.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | openEndCovers 1: speaker_end_cover_L": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | openEndCovers 2: speaker_end_cover_R": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | preparePedalCheck 2: floorMat": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | raiseFlatFront 3: sillJackFront": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | raiseFlatRear 3: sillJackRear": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | raiseFront 3: jackFront": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | raiseWholeCar 11: jackRear": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeAirCleaner 2: airBox": [
+  0.75,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeAirPipe1 8: airPipe1": [
-  0.36,
+  2.0,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeAltBelt 4: altBelt": [
-  1.32,
+  8.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeBattery 4: pwrBatteryClamp": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeBattery 6: pwrBattery": [
+  2.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeBattery 7: pwrBatteryTray": [
+  4.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeCluster 9: clusterOld": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeClusterHood 1: clusterHood": [
+  6.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeCoilsPlugs 2: coils": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeColumnCover 4: clusterCoverUpper": [
+  7.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeConsole 11: dash_console": [
+  2.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorGlass 3: door_glass_stoppers": [
+  10.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorGlass 4: door_glass": [
+  4.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorLock 5: lock_latch_screws": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorLock 6: lock_latch": [
+  7.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorScreen 3: door_pad_bolts": [
+  14.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorScreen 4: door_pads": [
+  38.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorScreen 5: door_screen": [
+  108.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorSpeaker 1: door_speaker_screws": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorSpeaker 3: door_speaker": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorTrim 10: door_inner_handle_cover": [
+  1.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorTrim 11: door_trim": [
+  199.05,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeDoorTrim 2: door_trim_handle_screw_cover": [
+  1.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontGuide 1: door_front_guide_screw": [
+  0.96,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontGuide 3: door_front_guide": [
+  21.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontPulleys 1: waterPumpPulley": [
+  6.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontPulleys 2: crankPulleyBolts": [
+  6.0,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeFrontPulleys 3: crankPulley": [
-  2.5,
+  15.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontPulleys 4: crankSensorPlate": [
+  7.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontPulleys 5: crankLockBolt": [
+  11.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeFrontPulleys 6: crankBoss": [
+  13.0,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeHeatShield 4: heatShield": [
-  4.89,
+  18.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeIdler 1: idler": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeLidCatch 3: conlock_stay_screws": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeLidShell 2: conlock_lid_outer": [
+  5.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeLowerPanel 2: dash_lower_panel": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeOilFilter 2: oilFilter": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removePsBelt 5: psBelt": [
+  1.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeRearGuide 2: door_rear_guide_nut_lower": [
+  1.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeRearGuide 3: door_rear_guide": [
+  35.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeRegulator 4: door_regulator_nuts_lower": [
+  3.0,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeStrutBar 3: strutBar": [
-  3.94,
+  2.53,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeTensioner 1: tensionerSpring": [
-  0.91,
+  1.25,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeTensioner 2: tensioner": [
-  1.65,
+  2.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTimingBelt 1: crankBoss": [
+  13.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTimingBelt 9: timingBelt": [
+  2.5,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: BLOCKED | removeTimingCovers 1: timingCoverUpper": [
-  0.56,
+  1.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTimingCovers 2: timingCoverMiddle": [
+  8.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTimingCovers 3: timingCoverLower": [
+  6.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTransceiver 3: dash_transceiver": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTrunkLock 2: lock_trunk_relay_plug": [
+  3.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeTrunkLock 7: lock_trunk_latch": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeValveCover 5: valveCover": [
+  1.03,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeWaterPump 3: waterPumpBolts": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeWaterPump 4: waterPump": [
+  3.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | removeWaterPump 5: waterPumpGasket": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | repairDoorWire 2: lock_actuator_plug": [
+  7.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceGuideBushing 1: door_glass_bushing_bolt": [
+  1.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceGuideBushing 2: door_glass_bushing": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceKeySwitch 1: lock_key_switch_plug": [
+  2.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceKeySwitch 2: lock_key_switch": [
+  6.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceLidLock 3: conlock_lock_body": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceLockModule 1: lock_module_plug": [
+  0.75,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceLockSwitch 3: lock_switch": [
+  8.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceWindbreakerAmp 3: speaker_amp": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceWindbreakerSpeaker 1: speaker_grille_L": [
+  5.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | replaceWindbreakerSpeaker 2: speaker_driver_L": [
+  4.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | splitMotor 2: door_regulator_drum_cover": [
+  0.5,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | splitMotor 4: door_window_motor": [
+  20.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | takeOutSpare 2: spareJackHandle": [
+  4.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | takeOutSpare 4: spareJack": [
+  7.0,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | takeOutSpare 6: spareHoldDown": [
+  0.25,
+  "moves through another part in the app, path to be fixed"
+ ],
+ "steps: BLOCKED | takeOutSpare 7: spareTire": [
+  16.0,
   "moves through another part in the app, path to be fixed"
  ],
  "steps: LEFT HANGING | movePsPump 2: ps_pressure_pipe": [
@@ -681,10 +1117,6 @@
  ],
  "attach: IN PIECES | pwr_pcm_plug": [
   0.06,
-  "small gap or hole, open since the light wiring went in, 26 Dec"
- ],
- "steps: BLOCKED | removeTrunkLock 7: lock_trunk_latch": [
-  0.46,
   "small gap or hole, open since the light wiring went in, 26 Dec"
  ],
  "attach: POKES IN | cabin.pwr_loom_cabin.on.lamp_turn_rear_f": [

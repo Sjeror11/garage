@@ -8,7 +8,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 
 **Got a car? Just send a pull request. Questions or ideas? [Ask in Discussions](https://github.com/iprotsiuk/garage/discussions).**
 
-**[Open the app](https://claude.ai/artifact/7RxhpNPdJeXdHXUJUYG62h)**. Use a computer, it isn't made for phones.
+**[Open the app](https://claude.ai/artifact/7RxhpNPdJeXdHXUJUYG62h)**. It works on a computer and in a phone's browser.
 
 ![The car with its hood open in the app](docs/images/hood-open.webp)
 
@@ -77,7 +77,7 @@ You can also try on a few parts, such as a roll bar or a different gauge cluster
 
 ### Just give a scan
 
-Scan your car with your phone and [share the scan here](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml). That's all. Anyone with an agent can then build the car from it, and you're named as the one who scanned it.
+Scan your car with your phone and [share the scan here](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml), with a free GitHub account. That's all. Anyone with an agent can then build the car from it, and you're named as the one who scanned it.
 
 ### Build it with your agent
 

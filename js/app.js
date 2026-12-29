@@ -2,7 +2,9 @@ import { cars, shown, show as showCar, car, parts, procedures, jobs, menu, check
 import { createViewer } from './viewer.js';
 import { store, savedIn, connect } from './saved.js';
 
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), finger = matchMedia('(hover: none) and (pointer: coarse)'); // a touch screen: nothing hovers
+// the second press of a double one must not hit what has just opened under the finger
+const settle = box => { if (!finger.matches) return; box.style.pointerEvents = 'none'; setTimeout(() => { box.style.pointerEvents = ''; }, 350); };
 const el = (tag, props, ...kids) => { const { on, ...rest } = props || {}; const e = Object.assign(document.createElement(tag), rest); if (on) e.addEventListener('click', on); e.append(...kids.filter(k => k != null && k !== false)); return e; };
 // everything saved about one job, or about all of them. The chosen side of the car alone doesn't count as progress
 const saved = (job, sides) => store.keys().filter(k => { const m = /^(at|check|done|version|also|side)-([^/@]+)/.exec(k); return m && (!job || m[2] === job) && (sides || m[1] !== 'side'); });
@@ -192,7 +194,7 @@ let rewrite = null;
 function redraw() { const text = draft?.text(); draft = null; (screen || home)(); if (text != null) rewrite?.(text); }
 // `section`: the part of the app this screen belongs to, `far`: how much of the job is behind, from 0 to 1
 function frame({ mode, title = '', up, stage = '', count = '', tag = '', section = 'jobs', far = 0 }) {
-  shutPart(); $('noteOpen')?.remove();
+  shutPart(); settle($('sheet')); $('noteOpen')?.remove();
   document.body.dataset.mode = mode; $('title').textContent = title; $('stage').textContent = stage; $('count').textContent = count; $('sub').hidden = !stage && !count;
   $('up').hidden = !up; if (up) { $('upText').textContent = up[0]; $('up').onclick = up[1]; }
   for (const b of $('sections').children) if (b.dataset.section === section) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -241,7 +243,8 @@ function openCars() {
   leave();
   screen = openCars;
   openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(c.name, c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
-    block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', el('a', { href: 'https://github.com/iprotsiuk/garage#readme', target: '_blank', rel: 'noopener', textContent: 'See how on GitHub' }))));
+    block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', el('a', { href: 'https://github.com/iprotsiuk/garage#readme', target: '_blank', rel: 'noopener', textContent: 'See how on GitHub' })),
+      el('p', {}, 'Rather not build it? ', el('a', { href: 'https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml', target: '_blank', rel: 'noopener', textContent: 'Just send a scan' }), ', and someone else can build the car from it.')));
 }
 // clears every job, after asking once
 function resetAll() {
@@ -383,7 +386,8 @@ function openPart(id, point) {
     el('div', { id: 'peelPart' }, withKey('H', { id: 'hide', textContent: 'Hide', on: hidePart }), withKey('I', { id: 'isolate', textContent: 'Isolate', on: isolatePart }), withKey('F', { id: 'zoom', textContent: 'Zoom', on: zoomPart })),
     near.length > 0 && block('Connected parts', ...brief(near.map(n => { const li = row(parts[n.id].name, n.how, () => openPart(n.id), n.unsure); li.firstChild.dataset.peek = n.id; return li; }))),
     runs.length > 0 && block('Wiring', ...brief(runs.map(circuitRow), 4))].filter(Boolean));
-  sheet.hidden = false; sheet.scrollTop = 0; inset(); view?.select(id, point); peel();
+  sheet.hidden = false; sheet.scrollTop = 0; inset(); settle(sheet);
+   view?.select(id, point); peel();
 }
 // ---- a connected part shows itself on the car while its row is under the pointer or has keyboard focus
 let peeked = null, peekIn = 0, mouse = null, rolled = false;
@@ -393,7 +397,7 @@ function unpeek() { clearTimeout(peekIn); peeked = null; rolled = false; }
 {
   const sheet = $('detail'), far = (a, e, d) => !a || Math.hypot(a.x - e.clientX, a.y - e.clientY) > d, here = e => ({ x: e.clientX, y: e.clientY });
   let clicked = null; // rows that slide under a resting pointer don't count, unless the list was rolled
-  const hover = e => { if (!open || !far(mouse, e, 0) && !rolled || !far(clicked, e, 6) && clicked) return; clicked = null; rolled = false; mouse = here(e); const id = rowAt(e); peek(id || focused(), id ? 50 : 110); };
+  const hover = e => { if (finger.matches || !open || !far(mouse, e, 0) && !rolled || !far(clicked, e, 6) && clicked) return; clicked = null; rolled = false; mouse = here(e); const id = rowAt(e); peek(id || focused(), id ? 50 : 110); };
   sheet.addEventListener('pointermove', hover); sheet.addEventListener('pointerover', hover); sheet.addEventListener('wheel', () => { rolled = true; }, { passive: true });
   sheet.addEventListener('pointerleave', e => { if (open) { mouse = null; peek(focused(), 110); } });
   sheet.addEventListener('focusin', e => { if (rowAt(e) && e.target.matches(':focus-visible')) peek(rowAt(e), 50); });
@@ -409,7 +413,7 @@ function peel() {
 function hidePart() { const id = document.body.dataset.part; if ($('hide').disabled) return; if (view.isHidden(id)) return view.unhide(id); view.hide(id); closePart(); }
 const isolatePart = () => view.isolate(document.body.dataset.part), zoomPart = () => view.zoomTo(document.body.dataset.part);
 function closePart(still) {
-  if (!open) return; const { tag } = open; shutPart(); $('tag').textContent = tag; view?.deselect(still === true);
+  if (!open) return; const { tag } = open; shutPart(); settle($('gl')); $('tag').textContent = tag; view?.deselect(still === true);
 }
 
 // ---- the tools of a job, collected from its steps. Pointing at a tool, clicking it or moving to it with Tab shows the steps that need it
@@ -419,14 +423,14 @@ function toolRows(uses) {
   return Object.keys(toolbox).map(id => {
     const own = uses.filter(s => s.tools?.some(t => t.replace('?', '') === id)); if (!own.length) return null;
     const lines = [...new Map(own.map(s => [s.number || s.do, s])).values()];
-    const line = row(toolbox[id].name, `${lines.length} ${uses[0].word}${lines.length > 1 ? 's' : ''}`, () => { line.firstChild.focus(); showNeeds(line); }, own.some(s => s.tools.includes(id + '?'))); let wait;
+    const line = row(toolbox[id].name, `${lines.length} ${uses[0].word}${lines.length > 1 ? 's' : ''}`, () => { if (finger.matches && shownTool === line) return hideNeeds(); line.firstChild.focus(); showNeeds(line); }, own.some(s => s.tools.includes(id + '?'))); let wait;
     const later = (then, ms) => { clearTimeout(wait); wait = setTimeout(then, ms); };
     line.append(el('ol', { className: 'needs', hidden: true, ariaLabel: 'Needed for' }, ...lines.map(s => el('li', {}, s.on ? el('button', { on: s.on }, el('b', { textContent: s.number }), el('span', { textContent: s.do })) : s.do))));
     // slower while another box is open, so that the pointer can cross other rows on its way into it
-    line.addEventListener('pointerenter', () => later(() => showNeeds(line), shownTool ? 250 : 60));
-    line.addEventListener('pointerleave', () => later(() => { if (shownTool === line && !line.contains(document.activeElement)) hideNeeds(); }, 300));
+    line.addEventListener('pointerenter', () => finger.matches || later(() => showNeeds(line), shownTool ? 250 : 60));
+    line.addEventListener('pointerleave', () => finger.matches || later(() => { if (shownTool === line && !line.contains(document.activeElement)) hideNeeds(); }, 300));
     line.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) showNeeds(line); });
-    line.addEventListener('focusout', e => { if (shownTool === line && !line.contains(e.relatedTarget)) hideNeeds(); });
+    line.addEventListener('focusout', e => { if (!finger.matches && shownTool === line && !line.contains(e.relatedTarget)) hideNeeds(); });
     line.firstChild.setAttribute('aria-expanded', 'false'); return line;
   }).filter(Boolean);
 }
@@ -556,8 +560,8 @@ $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
-// ---- mouse and keyboard
-const list = [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
+// ---- mouse and keyboard, or fingers
+const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Part details', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
 $('keyList').append(...list.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const showKeys = on => { $('keyList').hidden = !on; $('keys').setAttribute('aria-expanded', String(on)); };
 $('keys').onclick = () => showKeys($('keyList').hidden);

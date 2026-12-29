@@ -12,7 +12,7 @@ const TOP = {
   'docs': 'rules and guides, and the README’s pictures', 'scripts': 'checks and tools', 'checks': 'known notes of the checks', 'update.py': 'one command for check, merge and publish',
 };
 const FIRST = 'cars/mx5-mazdaspeed-2005/';
-const SHARED = ['tools', 'circuits', 'groups'].map(f => `${FIRST}data/${f}.js`);   // of the first car's data, what others may use: new-car.mjs links to them
+const SHARED = 'cars/shared/';                                // what all cars may use. It imports nothing from a car
 const MOST = { code: 700, rules: 120 };                       // lines
 // Copies that were there before this check. Don't add to it: import the first file instead
 const OLD_COPIES = [
@@ -45,7 +45,7 @@ const at = (f, to) => path.posix.normalize(path.posix.join(path.posix.dirname(f)
 for (const f of files.filter(f => /^(js|cars)\/.*\.m?js$/.test(f))) for (const [, to] of read(f).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"`](\.[^'"`]*)['"`]/g)) {
   const goes = at(f, to), car = /^cars\/[^/]+\//.exec(f)?.[0];
   if (f.startsWith('js/')) { if (goes.startsWith('cars/') && f !== 'js/car.js') no(`${f} imports ${to}: the app gets a car's data from js/car.js only`); }
-  else if (!goes.startsWith(car || 'cars/') && !SHARED.includes(goes)) no(`${f} imports ${to}: a car imports its own files only, and the shared ${SHARED.join(', ')}`);
+  else if (!goes.startsWith(car || 'cars/') && !goes.startsWith(SHARED)) no(`${f} imports ${to}: a car imports its own files only, and those in ${SHARED}`);
 }
 
 // 4. The app's code knows no job and no car

@@ -101,7 +101,7 @@ export default {
     name: 'Drive to a tire shop',
     steps: [
       { do: 'Drive slowly to a tire shop, by the shortest way.', specs: [['Top speed', '50 mph (80 km/h)'], spareAir, ['Ground clearance', 'About 1 in less']], stuck: ['Avoid potholes, curbs and automatic car washes.', 'Brake early. The spare grips less than a normal tire.', 'Don’t put a tire chain on the spare, and never use two spares.', 'On a rear wheel, replace it as soon as you can. The limited-slip differential wears while the two rear tires differ in size.'], view: car, ...once },
-      { do: 'Check the torque of the lug nuts with a torque wrench.', tools: ['socket21?', 'torqueFt'], specs: [torque], stuck: ['Do it as soon as you have the wrench, and again when the repaired wheel is back on.', 'The repaired wheel goes on the same way. Then put the spare back in the trunk.'], view: car, ...once },
+      { do: 'Check the torque of the lug nuts with a torque wrench.', tools: ['socket21?', 'torqueFt'], manual: [5042], specs: [torque], stuck: ['Do it as soon as you have the wrench, and again when the repaired wheel is back on.', 'The repaired wheel goes on the same way. Then put the spare back in the trunk.'], view: car, ...once },
     ],
   },
 };

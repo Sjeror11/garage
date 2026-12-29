@@ -11,11 +11,11 @@ export default {
   wireRelayPlug: { name: 'Audio relay connector', file: 'wiring', nodes: ['wire_relay_plug'], specs: [['Wires', '4']] },
   wireDashBracket: { name: 'Connector bracket', file: 'wiring', nodes: ['wire_dash_bracket'], specs: [['Location', 'Dash crossbar, driver’s side']] },
   wireRelayBracket: { name: 'Relay bracket', file: 'wiring', nodes: ['wire_relay_bracket'] },
-  wireRelayScrews: { name: 'Relay bracket bolts', file: 'wiring', nodes: ['wire_relay_bracket_screws'] },
+  wireRelayScrews: { name: 'Relay bracket bolts', file: 'wiring', nodes: ['wire_relay_bracket_screws'], specs: [['Torque', 'No value given. Snug, by hand']] },
   wireAmp: { name: 'Door speaker amplifier', file: 'wiring', nodes: ['wire_amp'], specs: [['Brand', 'Bose'], ['Location', 'Behind the center of the dash'], ['Nuts', '4']] },
   wireAmpPlug: { name: 'Door amplifier connector', file: 'wiring', nodes: ['wire_amp_plug'], specs: [['Wires', '11']] },
   wireAmpHanger: { name: 'Amplifier bracket', file: 'wiring', nodes: ['wire_amp_hanger'] },
-  wireAmpNuts: { name: 'Amplifier nuts', file: 'wiring', nodes: ['wire_amp_nuts'], specs: [['Nuts', '4']] },
+  wireAmpNuts: { name: 'Amplifier nuts', file: 'wiring', nodes: ['wire_amp_nuts'], specs: [['Nuts', '4'], ['Torque', 'No value given. Snug, by hand']], manual: [4628] },
   // connectors between the harnesses
   wireX05: { name: 'Dash connector, driver’s side', file: 'wiring', nodes: ['wire_x05_f', 'wire_x05_i'], specs: [['Location', 'Under the dash, driver’s side']] },
   wireX06: { name: 'Dash connector, passenger’s side', file: 'wiring', nodes: ['wire_x06_f', 'wire_x06_i'], specs: [['Location', 'Under the dash, passenger’s side']] },
@@ -24,11 +24,11 @@ export default {
   wireX03: { name: 'Ignition switch connector', file: 'wiring', nodes: ['wire_x03'], specs: [['Location', 'Steering column']] },
   // grounds
   wireGroundDash: { name: 'Dash ground', file: 'wiring', nodes: ['wire_ground_dash'], specs: [['Location', 'Dash frame, driver’s side']] },
-  wireGroundDashBolt: { name: 'Dash ground bolt', file: 'wiring', nodes: ['wire_ground_dash_bolt'], axis: [0, 0, -1] },
+  wireGroundDashBolt: { name: 'Dash ground bolt', file: 'wiring', nodes: ['wire_ground_dash_bolt'], axis: [0, 0, -1], specs: [['Torque', 'No value given']] },
   wireGroundJoint: { name: 'Ground connector', file: 'wiring', nodes: ['wire_ground_joint'], specs: [['Location', 'Dash frame, driver’s side']] },
-  wireGroundJointBolt: { name: 'Ground connector bolt', file: 'wiring', nodes: ['wire_ground_joint_bolt'], axis: [0, 0, -1] },
+  wireGroundJointBolt: { name: 'Ground connector bolt', file: 'wiring', nodes: ['wire_ground_joint_bolt'], axis: [0, 0, -1], specs: [['Torque', 'No value given']] },
   wireGroundConsole: { name: 'Console ground', file: 'wiring', nodes: ['wire_ground_console'], specs: [['Location', 'Behind the console, passenger’s side']] },
-  wireGroundConsoleBolt: { name: 'Console ground bolt', file: 'wiring', nodes: ['wire_ground_console_bolt'], axis: [-0.64, 0.77, 0] },
+  wireGroundConsoleBolt: { name: 'Console ground bolt', file: 'wiring', nodes: ['wire_ground_console_bolt'], axis: [-0.64, 0.77, 0], specs: [['Torque', 'No value given']] },
   // harnesses: the tape round the wires
   wireLoomFront: { name: 'Cabin wiring harness', file: 'wiring', nodes: ['wire_loom_front'] },
   wireLoomDash: { name: 'Dash wiring harness', file: 'wiring', nodes: ['wire_loom_dash'] },

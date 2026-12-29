@@ -23,9 +23,9 @@ const L = {
   // cooling
   throttleHoseOut: ['Throttle body coolant hose, outlet', 'Coolant', 'Throttle body', 'Oil cooler', { nodes: ['throttle_body_hose_out', 'throttle_body_hose_out_clamps'] }],
   waterInlet: ['Water inlet pipe', 'Coolant', 'Lower radiator hose', 'Water pump', { nodes: ['water_inlet_pipe'] }],
-  lowerRadiatorHose: ['Lower radiator hose', 'Coolant', 'Radiator', 'Water inlet pipe', { nodes: ['lower_radiator_hose', 'lower_radiator_hose_clamps'], number: 'BP4W-15-185B' }],
-  heaterSupply: ['Heater hose, inlet', 'Coolant', 'Rear of the cylinder head', 'Heater core', { nodes: ['heater_hose_supply', 'heater_hose_supply_clamps'] }],
-  heaterReturn: ['Heater hose, outlet', 'Coolant', 'Heater core', 'Water bypass pipe', { nodes: ['heater_hose_return', 'heater_hose_return_clamps'] }],
+  lowerRadiatorHose: ['Lower radiator hose', 'Coolant', 'Radiator', 'Water inlet pipe', { nodes: ['lower_radiator_hose', 'lower_radiator_hose_clamps'] }],
+  heaterSupply: ['Heater hose, inlet', 'Coolant', 'Rear of the cylinder head', 'Heater core', { nodes: ['heater_hose_supply', 'heater_hose_supply_clamps'], number: 'NC10-61-211' }],
+  heaterReturn: ['Heater hose, outlet', 'Coolant', 'Heater core', 'Water bypass pipe', { nodes: ['heater_hose_return', 'heater_hose_return_clamps'], number: 'NC10-61-212' }],
   waterBypassPipe: ['Water bypass pipe', 'Coolant', 'Heater hose', 'Water inlet pipe', { nodes: ['water_bypass_pipe'], check: 'from' }],
   turboCoolantIn: ['Turbocharger coolant pipe, inlet', 'Coolant', 'Engine', 'Turbocharger', { nodes: ['turbo_coolant_in', 'turbo_coolant_in_fittings'], number: 'BP8J-13-530A', check: 'from' }],
   turboCoolantOut: ['Turbocharger coolant pipe, outlet', 'Coolant', 'Turbocharger', 'Engine block', { nodes: ['turbo_coolant_out', 'turbo_coolant_out_fittings'], number: 'BP8J-13-590B' }],
@@ -77,7 +77,7 @@ const L = {
   brakePipeR: ['Brake pipe, rear', 'Brake fluid', 'ABS unit', 'Rear brakes', { nodes: ['brake_pipe_rear', 'brake_pipe_rear_fittings'], check: 'to' }],
   brakePipeMC: ['Brake pipe, master cylinder', 'Brake fluid', 'Brake master cylinder', 'Brake pipe joint', { nodes: ['brake_pipe_mc_a', 'brake_pipe_mc_a_fittings', 'brake_pipe_mc_b', 'brake_pipe_mc_b_fittings'] }],
   clutchPipe: ['Clutch pipe', 'Brake fluid', 'Clutch master cylinder', 'Clutch hose', { nodes: ['clutch_pipe', 'clutch_pipe_fittings'] }],
-  clutchHose: ['Clutch hose', 'Brake fluid', 'Clutch pipe', 'Clutch release cylinder', { nodes: ['clutch_hose', 'clutch_hose_fittings'] }],
+  clutchHose: ['Clutch hose', 'Brake fluid', 'Clutch pipe', 'Clutch release cylinder', { nodes: ['clutch_hose', 'clutch_hose_fittings'], number: 'NC10-41-380', manual: [1045] }],
   // cables and wiring
   accelerator: ['Accelerator cable', null, 'Accelerator pedal', 'Throttle body', { nodes: ['accelerator_cable', 'accelerator_cable_fittings'], number: 'NC10-41-660A' }],
   hoodCable: ['Hood release cable', null, 'Hood release lever', 'Hood latch', { nodes: ['hood_release_cable', 'hood_release_cable_fittings'], check: 'both' }],

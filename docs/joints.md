@@ -50,3 +50,12 @@ In `car-src/mx5-mazdaspeed-2005/spec/anchors.json` for the engine bay, in `car-s
 | Check everything | `./check_all.sh` |
 
 A better model of the same part keeps its object name, its origin and its joints. Another version that fits the same place, such as a second undertray, uses the same points with its own names. It has to end without NEW lines about your parts. Known faults are in `car-src/mx5-mazdaspeed-2005/spec/known_failures.json` and may not get worse.
+
+## Parts that move
+
+`BLOCKED` means that a part catches on another one as it comes off or goes on, along the `motion` of its step. It starts from where the job has put it, and lids that are open count as open.
+
+- What two parts touch or overlap in their place is stored at the start and stays quiet. Only what the move adds counts: a contact somewhere new, or an overlap that gets deeper.
+- The depth is how far aside the part would have to be to miss the other one, in cm. Less than 0.25 is let through, and 5 means 5 or more.
+- The number after the step is all its depths added up, so one more part in the way makes it worse.
+- To fix one, change `out` in the step's `motion`, or take off first what is in the way. Hoses, wires and turns in place aren't tested.

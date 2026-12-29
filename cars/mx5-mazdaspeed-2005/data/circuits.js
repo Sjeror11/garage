@@ -12,7 +12,7 @@ const some = (node, ...colors) => ({ node, colors }), windowDoor = s => ['door_g
 const x05 = ['wire_x05_f', 'wire_x05_i'], x05back = ['wire_x05_i', 'wire_x05_f'], x06 = ['wire_x06_i', 'wire_x06_f'], x07 = ['wire_x07_f', 'wire_x07_rear'];
 const shelf = (...colors) => [{ node: 'speaker_car_harness', colors }, 'speaker_car_connector', 'speaker_connector', 'speaker_harness', 'speaker_amp_plug', 'speaker_amp'];
 
-export const colors = { B: ['black', '#1b1c1d'], BR: ['brown', '#6b4327'], G: ['green', '#1c7f3c'], GY: ['gray', '#8b9093'], L: ['blue', '#2156b5'], LG: ['light green', '#7cc53f'], O: ['orange', '#e87a1d'], P: ['pink', '#e58aa6'], R: ['red', '#c42a24'], V: ['violet', '#6b479c'], W: ['white', '#f3f3ef'], Y: ['yellow', '#efc31c'] };
+export { colors } from '../../shared/wiring.js';
 
 export default {
   soundRear: {

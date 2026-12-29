@@ -1,4 +1,4 @@
-/* Factory manual page beside a live 3D plate, for a computer screen. Yellow is the paint mark: it only ever means "this one, now". */
+/* Factory manual page beside a live 3D plate, for a computer screen. The rules for a phone are at the end. Yellow is the paint mark: it only ever means "this one, now". */
 :root{color-scheme:light dark;--sheet:light-dark(#f4f5f4,#202325);--over:light-dark(#e4e7e7,#2d3235);--ink:light-dark(#111315,#f3f4f2);--soft:light-dark(#50565a,#b3b9bb);--line:light-dark(#111315,#5c6366);--hair:light-dark(#c3c8c9,#43494c);--stage1:light-dark(#dfe3e4,#5b6265);--stage2:light-dark(#aab1b4,#2e3335);--mark:#ffc800}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}a{color:inherit;text-underline-offset:3px}
@@ -102,4 +102,27 @@ nav button{min-height:50px;display:flex;align-items:center;justify-content:cente
 
 /* a low window: steps and checks closer together, so that they fit without scrolling */
 @media(max-height:780px){[data-mode=guide] #sheet{padding-top:14px}#do{margin-bottom:14px;font-size:23px}[data-mode=guide] dl{gap:8px 22px;margin-bottom:14px;padding:10px 0}#ask{margin-bottom:9px}#answers{margin-bottom:4px;gap:6px}#answers button{min-height:40px;padding:6px 14px}[data-mode=guide] summary{padding-block:9px 10px}[data-mode=guide] nav{padding-block:10px}}
+/* a phone, and a tablet held upright. Upright: the car on top, the text under it. On its side: the text on the left, as on a computer. The details of a part lie over the text, so the car stays in sight */
+@media(max-width:700px),(hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:1100px),(max-height:500px){
+html,body{height:100dvh}#join,[data-mode=guide] #bar{display:none}
+#bar{flex-wrap:nowrap;gap:12px;padding:0 14px}#bar #brand{flex:0 1 auto;padding-block:6px;font-size:16px;line-height:1.15;white-space:normal;text-align:left}#sections{margin:0}#bar #sections button{padding:11px 10px 9px}#find{flex:1 1 150px;width:auto;margin-block:6px}#find input{height:40px}
+header{padding:10px 16px 9px}h1{font-size:20px}#up{margin:-8px 0 -4px -8px}
+#sheet{padding:14px 16px 16px}#now,[data-mode=guide] .fold,[data-mode=guide] summary{margin-inline:-16px;padding-inline:16px}:is([data-mode=job],[data-mode=guide]) nav{margin-inline:-16px;padding:10px 16px}[data-mode=job] #sheet nav{bottom:-16px;margin-bottom:-16px}
+[data-mode=guide] header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}[data-mode=guide] #up{grid-area:1/1;justify-self:start;margin-block:-8px}[data-mode=guide] #sub{display:contents}[data-mode=guide] #title{grid-area:2/1;font-size:16px;color:var(--soft)}#count{grid-area:1/2;text-align:right}#noteOpen{grid-area:2/2;margin-block:-8px}
+#do{font-size:20px;margin-bottom:10px}[data-mode=guide] #sheet{padding-top:10px}[data-mode=guide] dl{margin-bottom:8px;padding:7px 0;gap:6px 18px}[data-mode=guide] nav button{min-height:46px}
+/* a line at the bottom of the step while more of it is out of sight */
+#now{background:linear-gradient(var(--sheet) 0 0) bottom/100% 12px no-repeat local,linear-gradient(transparent,var(--stage2)) bottom/100% 12px no-repeat scroll}
+[data-mode=guide] .fold[open]{min-height:120px}
+.needs{position:static;width:auto;max-height:none;margin-bottom:8px}.needs button{min-height:44px;align-items:center}
+#detail{width:auto;justify-self:stretch;padding:14px 16px 18px;border-left:0}#part h2{font-size:21px}#shut{padding:10px}#peelPart button{min-height:44px}
+#tools{left:12px;bottom:12px;flex-wrap:wrap-reverse;max-width:calc(100% - 112px)}#tools button,#keys{padding:0 10px;font-size:15px}#keys{bottom:12px}#keyList{bottom:60px;max-width:calc(100% - 36px);max-height:calc(100% - 72px);overflow-y:auto}
+#resume{left:12px;top:12px;max-width:calc(100% - 24px)}#tag{font-size:15px}
+}
+@media(max-width:700px),(hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:1100px){
+body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#bar{grid-area:1/1;flex-wrap:wrap;gap:0 12px}#bar #brand{max-width:46%}#find{order:1}#sections{order:2;flex:1 0 100%;justify-content:space-between;margin:0 -10px}
+#view{grid-area:2/1}#side,#detail{grid-area:3/1;width:auto;height:50dvh}[data-mode=guide] :is(#side,#detail){height:58dvh}[data-mode=guide]:has(#answers) :is(#side,#detail){height:66dvh}#side{border-right:0}#side,#detail{border-top:2px solid var(--line)}
+}
+@media(min-width:701px) and (max-height:500px){#side,#detail{grid-area:2/1;width:clamp(320px,44vw,400px)}#detail{border-right:2px solid var(--line)}#sections{order:0}#find{order:0}}
+/* fingers need more room than a mouse */
+@media(hover:none) and (pointer:coarse){kbd{display:none}#tools button,#keys,#up,.quiet,summary,#outline button,#answers button,#peelPart button,#areas button,#find input,#note button,.saved button{min-height:44px}#outline button{align-items:center}#shut{min-width:44px;min-height:44px;justify-content:center;margin:-8px -10px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

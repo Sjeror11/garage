@@ -11,5 +11,7 @@ cars/mx5-mazdaspeed-2005/model/*.glb.txt filter=lfs diff=lfs merge=lfs -text
 # written by a script
 cars/*/data/joins.js linguist-generated
 
-# notes of the checks, one a line: two branches may both add some
+# lists with one entry a line: two branches may both add some
 checks/known.json merge=union
+cars/index.js merge=union
+CONTRIBUTORS.md merge=union
