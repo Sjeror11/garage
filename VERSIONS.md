@@ -47,3 +47,4 @@ Live: v41, page 1798517716-7b44
 | v39 | 2026-12-29 02:31 | Just send a scan: a link on the Cars screen |
 | v40 | 2026-12-29 04:08 | Layout and touch controls for phones and tablets. Not released: it is being tried on a phone first |
 | v41 | 2026-12-29 04:14 | Torque values and part numbers from the service manual. Made from v39, without v40 |
+| v42 | 2026-12-29 05:59 | Phone and tablet layout, clearer Miata job steps, parts fade out as they come off, the 1995 GMC Sonoma, and who built each car |

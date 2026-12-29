@@ -243,7 +243,7 @@ const link = (href, textContent) => el('a', { href, target: '_blank', rel: 'noop
 function openCars() {
   leave();
   screen = openCars;
-  openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(c.name, c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
+  openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(el('span', {}, c.name, c.by && el('span', { className: 'by', textContent: 'Built by @' + c.by.join(', @') })), c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
     car.credits && block('Credits for the ' + car.name, ...car.credits.map(c => el('p', {}, `${c.what}: based on “`, link(c.source, c.title), `” by ${c.by}, `, link(c.terms, c.license), c.changed ? ', changed for this app.' : '.'))),
     block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', link('https://github.com/iprotsiuk/garage#readme', 'See how on GitHub')),
       el('p', {}, 'Rather not build it? ', link('https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml', 'Just send a scan'), ', and someone else can build the car from it.')));
@@ -331,7 +331,7 @@ const withKey = (k, props) => el('button', { ...props, title: `${props.textConte
 // how much of the 3D view the details cover, so that nothing worth seeing ends up behind them
 let covered = 0;
 function inset() { const v = $('view').getBoundingClientRect(), d = $('detail').getBoundingClientRect(); covered = d.width && d.left >= v.left && d.top < v.bottom && d.left < v.right ? v.right - d.left : 0; view?.inset(covered); $('keys').style.right = $('keyList').style.right = covered + 18 + 'px'; }
-function shutPart() { open = null; unpeek(); delete document.body.dataset.part; $('detail').hidden = true; $('detail').replaceChildren(); inset(); }
+function shutPart() { open = null; unpeek(); delete document.body.dataset.part; $('detail').hidden = $('named').hidden = true; $('detail').replaceChildren(); inset(); }
 addEventListener('resize', inset);
 // every part joined to this one, and how. Each join is written down once in joins.js and shown on both parts.
 const SIDES = { through: ['Runs through', 'Runs through here'], on: ['Mounted on', 'Mounted here'], holds: ['Holds', 'Held by'], around: ['Runs around', 'Belt'] };
@@ -376,10 +376,13 @@ function jobBlock({ own, other }) {
   const more = other.length > 1 && el('button', { className: 'quiet', textContent: `Part of ${other.length} ${own.length ? 'other ' : ''}jobs`, on: () => { list.append(...other); more.remove(); other[0].firstChild.focus(); } });
   return block('Jobs', list, more);
 }
-function openPart(id, point) {
+// `tapped`: on a touch screen the name comes first, and the car stays as large as it is. The details open from there, or at once if they were open already
+function openPart(id, point, tapped) {
   if (view && !here.has(fileOf(id))) return when([fileOf(id)], areas[areaOf(id)].name, () => openPart(id, point)); // a connected part in another area
   const p = parts[id], sheet = $('detail'), near = joined(id), work = live.mode === 'guide' ? { own: [], other: [] } : jobsOf(id);
-  if (!open) open = { tag: $('tag').textContent };
+  if (!open) open = { tag: $('tag').textContent }; const apart = finger.matches && live.mode === 'guide', bar = $('named');
+  bar.hidden = !(tapped && finger.matches && sheet.hidden);
+  if (!bar.hidden) { document.body.dataset.part = id; $('tag').textContent = bar.firstChild.textContent = p.name; $('more').onclick = () => openPart(id, point); view.select(id, point, apart); peel(); $('hideNamed').disabled = view.needed(id); return; }
   const runs = browsing() || live.mode === 'circuit' ? Object.keys(circuits).filter(c => stopsOf(circuits[c]).some(s => partAt(s.node) === id)) : [];
   const shut = el('button', { id: 'shut', on: closePart, title: 'Close (Esc)' }); shut.setAttribute('aria-label', 'Close details');
   shut.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3"/></svg>');
@@ -389,7 +392,7 @@ function openPart(id, point) {
     near.length > 0 && block('Connected parts', ...brief(near.map(n => { const li = row(parts[n.id].name, n.how, () => openPart(n.id), n.unsure); li.firstChild.dataset.peek = n.id; return li; }))),
     runs.length > 0 && block('Wiring', ...brief(runs.map(circuitRow), 4))].filter(Boolean));
   sheet.hidden = false; sheet.scrollTop = 0; inset(); settle(sheet);
-   view?.select(id, point); peel();
+   view?.select(id, point, apart); peel();
 }
 // ---- a connected part shows itself on the car while its row is under the pointer or has keyboard focus
 let peeked = null, peekIn = 0, mouse = null, rolled = false;
@@ -412,10 +415,10 @@ function peel() {
   $('peel').hidden = !view?.peeled(); const id = document.body.dataset.part, hide = $('hide'); if (!open || !hide) return;
   hide.textContent = view.isHidden(id) ? 'Show' : 'Hide'; hide.disabled = view.needed(id); press($('isolate'), view.isolated() === id);
 }
-function hidePart() { const id = document.body.dataset.part; if ($('hide').disabled) return; if (view.isHidden(id)) return view.unhide(id); view.hide(id); closePart(); }
+function hidePart() { const id = document.body.dataset.part; if (!open || view.needed(id)) return; if (view.isHidden(id)) return view.unhide(id); view.hide(id); closePart(); }
 const isolatePart = () => view.isolate(document.body.dataset.part), zoomPart = () => view.zoomTo(document.body.dataset.part);
 function closePart(still) {
-  if (!open) return; const { tag } = open; shutPart(); settle($('gl')); $('tag').textContent = tag; view?.deselect(still === true);
+  if (!open) return; const { tag } = open; shutPart(); ['gl', 'tools', 'keys'].forEach(k => settle($(k))); $('tag').textContent = tag; view?.deselect(still === true);
 }
 
 // ---- the tools of a job, collected from its steps. Pointing at a tool, clicking it or moving to it with Tab shows the steps that need it
@@ -561,9 +564,10 @@ const bodyButtons = () => { $('hood').hidden = !view?.hasHood(); $('body').hidde
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
+$('unname').onclick = () => closePart(); $('hideNamed').onclick = hidePart;
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
 // ---- mouse and keyboard, or fingers
-const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Part details', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
+const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
 $('keyList').append(...list.map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
 const showKeys = on => { $('keyList').hidden = !on; $('keys').setAttribute('aria-expanded', String(on)); };
 $('keys').onclick = () => showKeys($('keyList').hidden);
@@ -588,10 +592,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && wa
 
 // callout: label parked near a corner, leader line to the part
 function callout(p) {
-  const w = $('view').clientWidth - covered, h = $('view').clientHeight, tag = $('tag'), none = !p || !tag.textContent; tag.style.visibility = none ? 'hidden' : ''; if (none) { $('leader').style.visibility = 'hidden'; return; }
+  const w = $('view').clientWidth - covered, h = $('view').clientHeight, tag = $('tag'), bar = $('named').offsetHeight, none = !p || !tag.textContent; tag.style.visibility = none ? 'hidden' : ''; if (none) { $('leader').style.visibility = 'hidden'; return; }
   const px = p.x * (w + covered), py = p.y * h, tw = tag.offsetWidth, left = px > w / 2 ? 16 : w - tw - 16, head = 16, top = py < head + 72 ? h - tag.offsetHeight - 68 : head;
-  $('leader').style.visibility = p.seen && px > 0 && px < w && py > 0 && py < h ? '' : 'hidden'; tag.style.transform = `translate(${left}px,${top}px)`;
-  const ex = left + (px > w / 2 ? tw - 14 : 14), ey = py < head + 72 ? top : top + tag.offsetHeight;
+  $('leader').style.visibility = p.seen && px > 0 && px < w && py > 0 && py < h ? '' : 'hidden'; tag.style.transform = `translate(${left}px,${top}px)`; if (bar) tag.style.visibility = 'hidden'; // the line comes from the bar with the name instead
+  const ex = bar ? 28 : left + (px > w / 2 ? tw - 14 : 14), ey = bar ? h - bar : py < head + 72 ? top : top + tag.offsetHeight;
   for (const id of ['l1', 'l2']) { const l = $(id); l.setAttribute('x1', ex); l.setAttribute('y1', ey); l.setAttribute('x2', px); l.setAttribute('y2', py); }
   $('dot').setAttribute('cx', px); $('dot').setAttribute('cy', py);
 }
@@ -601,7 +605,7 @@ home();
 // on the test page only: pictures a second while something moves, and how many objects each one takes. A tap turns the speedups off and on again
 const speed = document.title === 'garage test' && (() => {
   let on = true, last = 0, gaps = []; const b = el('button', { id: 'speed', on: () => { on = !on; gaps = []; view.debug.brisk(on); } }); $('view').append(b);
-  return () => { const now = performance.now(); if (now - last < 500) gaps = [...gaps.slice(-29), now - last]; last = now; if (gaps.length) b.textContent = `${Math.round(1000 * gaps.length / gaps.reduce((a, g) => a + g))} fps, ${view?.debug.renderer.info.render.calls} objects, speedup ${on ? 'on' : 'off'}`; };
+  return () => { const now = performance.now(); if (now - last < 500) gaps = [...gaps.slice(-29), now - last]; last = now; if (gaps.length) b.textContent = `${Math.round(1000 * gaps.length / gaps.reduce((a, g) => a + g))} fps\n${view?.debug.renderer.info.render.calls} objects\nspeedup ${on ? 'on' : 'off'}`; };
 })();
 connect(changed => {
   if (changed) { view?.refresh(); if (view && browsing()) rest(); }
@@ -611,6 +615,6 @@ try {
   store.set('version', null); // left over from when there were two sets of parts
   const paths = await (await fetch(pathsFile)).json();
   const inside = await fetch(insideFile).then(r => r.ok ? r.json() : null).catch(() => null); // not every car has one
-  view = await createViewer($('gl'), { paths, parts, areas, files, inside, absent, resting: atRest, onPeel: peel, onFrame: p => { callout(p); if (speed) speed(); }, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point) : closePart() });
+  view = await createViewer($('gl'), { paths, parts, areas, files, inside, absent, resting: atRest, onPeel: peel, onFrame: p => { callout(p); if (speed) speed(); }, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point, true) : closePart() });
   $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
 } catch (e) { console.error(e); $('load').textContent = 'The 3D view didn’t load. Reload the page to try again.'; }

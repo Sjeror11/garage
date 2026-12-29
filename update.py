@@ -429,6 +429,8 @@ def check_cars():
         k, top = c['id'], f"{ROOT}/cars/{c['id']}"
         if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', k) or c['at'] != f'cars/{k}/' or not c.get('name'):
             bad.append(f"cars/index.js: {k} needs a key of small letters, digits and hyphens, a name, and at: 'cars/{k}/'")
+        if not all(re.fullmatch(r'[A-Za-z0-9-]{1,39}', b) for b in c.get('by', [])):
+            bad.append(f'cars/index.js: `by` of {k} takes GitHub names only, without the @')
         if not os.path.isdir(top):
             bad.append(f'cars/index.js names {k}, but there is no cars/{k}')
             continue

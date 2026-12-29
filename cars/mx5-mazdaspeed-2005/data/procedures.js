@@ -349,7 +349,7 @@ export default {
   checkEngineOil: {
     name: 'Check engine oil',
     steps: [
-      { part: 'dipstick', do: 'Check the engine oil level.', tools: ['rags'], specs: [['Level', 'Between L and F']], stuck: ['Wipe the dipstick, push it all the way in, then pull it out and read it.'], label: [1.76, 0, -3.62], view: { from: [3.6, 2.6, 0.6], at: [1.75, -0.2, -3.6] }, seeThrough: ['strutBar', 'ventilationPipe'], was: { dipstick: [1.75, -0.37, -3.64] } },
+      { part: 'dipstick', do: 'Check the engine oil level.', tools: ['rags'], specs: [['Level', 'Between L and F'], ['Wait', '5 minutes after the engine stops']], stuck: ['Wipe the dipstick, push it all the way in, then pull it out and read it.'], label: [1.76, 0, -3.62], view: { from: [3.6, 2.6, 0.6], at: [1.75, -0.2, -3.6] }, seeThrough: ['strutBar', 'ventilationPipe'], was: { dipstick: [1.75, -0.37, -3.64] } },
     ],
   },
   checkFront: {
