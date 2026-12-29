@@ -87,7 +87,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   const clearLight = () => { for (const m of [...lit, ...thin, ...plain]) { if (m.userData.thin) m.userData.skin.dispose(); m.userData.skin = null; m.userData.thin = false; dress(m); } lit = []; thin = []; plain = []; };
   // see-through copies of parts that stay on the car but block the view
   const ghost = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const c = m.userData.base.clone(); c.transparent = true; c.opacity = sel ? .035 : .09; c.depthWrite = false; m.userData.thin = true; wear(m, c, thin); } };
-  const light = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const base = m.userData.base; let c = m.userData.glow; if (!c) glow(c = m.userData.glow = base.clone(), base, size[id]); c.color.copy(base.color); if (sel?.linked && size[id] > .9 && !base.userData.wide) c.color.multiplyScalar(2.2); wear(m, c, lit); } };
+  const light = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const base = m.userData.base; let c = m.userData.glow; if (!c) glow(c = m.userData.glow = base.clone(), base, size[id]); c.emissive.setHex(sel?.apart && id !== step.part ? 0x2f9bff : 0xffc400); c.color.copy(base.color); if (sel?.linked && size[id] > .9 && !base.userData.wide) c.color.multiplyScalar(2.2); wear(m, c, lit); } };
   const calmly = id => { for (const o of of(id)) for (const m of o.meshes) { const base = m.userData.base; let c = m.userData.plain; if (!c) { c = m.userData.plain = base.clone(); c.onBeforeCompile = base.onBeforeCompile; c.customProgramCacheKey = base.customProgramCacheKey; c.blending = THREE.CustomBlending; } c.opacity = base.opacity * body; wear(m, c, plain); } };
   // paint-mark glow: strongest on the outline so the part keeps its own look; small parts glow all over
   function glow(c, base, s) {
@@ -307,7 +307,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     if (!dirty && !lively && !force) return; if (dirty) dirty--;
     const t = still ? 3 : Math.max(0, now - t0) % LOOP, shift = sel ? new THREE.Vector3() : animate(t), pulse = .32 + .2 * Math.sin(now * 4.2);
     // a big part marks itself, then lets its own surface show again
-    const calm = sel && !pre && size[sel.id] > .9 && !lit[0]?.userData.base.userData.wide ? 1 - .82 * ease(span(now, sel.t + 1.8, sel.t + 3)) : 1;
+    const calm = sel && !pre && !sel.apart && size[sel.id] > .9 && !lit[0]?.userData.base.userData.wide ? 1 - .82 * ease(span(now, sel.t + 1.8, sel.t + 3)) : 1;
     for (const m of lit) m.userData.skin.emissiveIntensity = pre ? still ? .7 : pulse + .3 : (still ? .4 : pulse) * calm * (dim.visible ? .35 : 1); // a dimension line has to stand out from the glow
     if (dim.visible) gauge(step.measure);
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = force || stale || (!sel && (!!step?.pose || !!step?.motion && (step.motion.kind !== 'turn' || step.motion.also)) && tick % 2 === 0); stale = false;
@@ -356,7 +356,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   function mark() {
     clearLight(); restPose(); arrow.visible = dim.visible = false; settle(); const lead = pre?.id || sel?.id || step?.part || focus?.id;
     for (const id of ghosts) if (id !== lead && id !== sel?.id) ghost(id);
-    if (sel) { if (!panels.has(lead) || pre) light(lead); if (pre) calmly(sel.id); return; }
+    if (sel) { if (sel.apart) light(step.part); if (!panels.has(lead) || pre || sel.apart) light(lead); if (pre) calmly(sel.id); return; }
     const id = step?.part || focus?.id; if (id) light(id); arrow.visible = step?.motion?.kind === 'turn'; dim.visible = !!step?.measure; t0 = performance.now() / 1000 + .5;
   }
 
@@ -459,10 +459,11 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     feature(id, v, seeThrough, off, keep, rest) { reset(off, keep, rest); focus = { id }; ghosts = seeThrough || []; mark(); go({ ...v, flip: over(id) }); },
     // details of one part. Tapped: the view stays put. Reached from a link: fly to where it can be seen.
     preview,
-    select(id, point) {
+    // `apart`: during a step on a touch screen the step's part stays yellow, and the tapped one lights up in blue
+    select(id, point, apart) {
       letGo();
       const back = sel ? sel.back : fly ? { p: fly.p1, a: fly.a1 } : { p: camera.position.clone(), a: controls.target.clone() };
-      sel = { id, at: point, pivot: pivot(id, point), back, t: performance.now() / 1000 };
+      sel = { id, apart: apart && step && id !== step.part, at: point, pivot: pivot(id, point), back, t: performance.now() / 1000 };
       if (!point) { sel.linked = true; auto.clear(); settle(); const v = vantage(id); sel.side = v.side; flight(...beside(v.p, v.a)); }
       else { const x = o1.copy(point).project(camera).x, over = x - (free() - .12); if (cover && over > 0) { const d = o1.copy(point).sub(camera.position).dot(camera.getWorldDirection(o0)), v = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(over * d * Math.tan(camera.fov * Math.PI / 360) * camera.aspect); flight(camera.position.clone().add(v), controls.target.clone().add(v), .5); } } // clicked where the details are now
       sel.spot = point || middle[id]; mark(); ahead(); if (!point) sel.spot = seat(id, sel.side ? middle[id] : undefined);
