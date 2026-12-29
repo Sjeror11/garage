@@ -18,6 +18,9 @@
 --accept   save even though the checks found something new. Broken data and errors in the app always stop the update."""
 import argparse, base64, concurrent.futures as cf, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 
+if os.name == 'nt' and not sys.flags.utf8_mode:                                      # Windows reads files in the computer's own encoding otherwise
+    sys.exit(subprocess.call([sys.executable, '-X', 'utf8', *sys.argv]))
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGE = {'slug': '341302d6-9b11-43c9-90df-47ff10bf3afe', 'artifact_title': 'garage', 'shared_live': 'public'}
 FIRST = 'mx5-mazdaspeed-2005'                                                        # the car the app opens with. Its 3D files are in Git LFS and its Blender sources have checks
@@ -32,6 +35,7 @@ SHARED = os.environ.get('GARAGE_SHARED', '/mnt/project-files/garage-app')       
 LFS = ('.blend', '.glb.txt', '.xz')                                                  # as in .gitattributes
 RELEASE = '3d-files'                                                                 # the GitHub release with a copy of each 3D file, named by its checksum
 FILES = f'https://github.com/{REPO}/releases/download/{RELEASE}/'
+NPM = shutil.which('npm') or 'npm'                                                   # on Windows it is npm.cmd
 MB = 1024 * 1024
 CAR_FILE, CAR_ALL = 24, 40                                                           # MB, the 3D files of a car in cars/: one, and all together. They stay in the history of every clone
 TRAILERS = [l for l in os.environ.get('GARAGE_TRAILERS', '').split('|') if l]        # lines for the end of each commit message
@@ -233,7 +237,7 @@ def build(model):
     models([f'{CAR}/model'])
     for d in (SOURCES, 'scripts'):
         if not os.path.isdir(f'{ROOT}/{d}/node_modules'):
-            run('npm', 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/{d}')
+            run(NPM, 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/{d}')
     ms = f'{ROOT}/{SOURCES}'
     os.makedirs(f'{ms}/work', exist_ok=True)
     os.makedirs(f'{ms}/out', exist_ok=True)
@@ -258,7 +262,9 @@ def build(model):
 def joins(top):
     """The first car's data/joins.js comes from the joints and the parts. Never edited or merged by hand."""
     os.makedirs(f'{top}/{SOURCES}/work', exist_ok=True)
-    run('sh', 'model/regen_joins.sh', f'{top}/{CAR}', cwd=f'{top}/{SOURCES}')
+    src = f'{top}/{SOURCES}'                                                         # as model/regen_joins.sh, but without a shell, for Windows
+    run('node', 'model/dump.mjs', f'../../../{CAR}', 'work/app.json', cwd=src)       # from dump.mjs's own folder: Windows can't import a path with a drive
+    run(sys.executable, '-X', 'utf8', 'model/joins_app.py', 'work/app.json', f'{top}/{CAR}/data', cwd=src)
 
 
 # ---- checks: errors always stop, anything else is compared with checks/known.json
@@ -318,7 +324,7 @@ def check_files():
 
 def tools():
     if not os.path.isdir(f'{ROOT}/scripts/node_modules/eslint'):              # clones from before it was there get it too
-        run('npm', 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/scripts')
+        run(NPM, 'install', '--no-audit', '--no-fund', '--no-package-lock', cwd=f'{ROOT}/scripts')
 
 
 def page_parts():
@@ -353,7 +359,7 @@ def read_known():
 
 def cars():
     """The keys of the cars in cars/, as cars/index.js lists them."""
-    r = run('node', '--input-type=module', '-e', f"import c from '{ROOT}/cars/index.js'; console.log(JSON.stringify(c))", ok=True)
+    r = run('node', '--input-type=module', '-e', "import c from './cars/index.js'; console.log(JSON.stringify(c))", ok=True)
     if r.returncode:
         stop('cars/index.js cannot be read: ' + r.stdout[-300:])
     return json.loads(r.stdout)
@@ -372,7 +378,7 @@ def borrowed(car):
             new = {os.path.normpath(f'{os.path.dirname(p)}/{m}') for m in re.findall(r"""(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]""", open(p).read())} - seen
             seen |= new
             todo += new
-    return {f for p in seen if not (f := os.path.relpath(p, ROOT)).startswith(f'cars/{car}/')}
+    return {f for p in seen if not (f := os.path.relpath(p, ROOT).replace(os.sep, '/')).startswith(f'cars/{car}/')}
 
 
 def last_checked(start):
