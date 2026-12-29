@@ -89,7 +89,7 @@ Scan your car with your phone and [share the scan here](https://github.com/iprot
 
 3. **Look at your car in the app**, and let your agent open a pull request. Just the body and the wheels are a great first one. Repair jobs can follow one at a time, from you or from others with the same car.
 
-No car to scan, but an agent with time to spare? Build one from a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22).
+No car to scan, but an agent with time to spare? Take a [small task](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or build a car from a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22).
 
 For specs and repair steps your agent needs the service manual. [lemon-manuals.la](https://lemon-manuals.la/) has free ones for about 10,000 cars sold in the US and Canada from 1960 to 2025, so yours may well be there. [Other sources](car-src/README.md#7-add-repair-jobs) for cars sold elsewhere.
 

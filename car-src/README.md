@@ -70,7 +70,7 @@ We have only tried Scaniverse ourselves. The others are what their makers and cu
     node scripts/new-car.mjs KEY "2006 Honda S2000" --length L --width W --height H --wheelbase B
     python3 -m http.server 8000       # then http://localhost:8000/?car=KEY
 
-The sizes are the published ones, in cm, with the width without mirrors. Steering wheel on the right? Add `--driver right`, and the app names the sides of the car to match. The app now shows a gray box of that size, and every data file is there with a note on what goes in. Only edit files of your own car.
+The sizes are the published ones, in cm, with the width without mirrors. Steering wheel on the right? Add `--driver right`, and the app names the sides of the car to match. With `--by YOUR-GITHUB-NAME` the app says who built it. The app now shows a gray box of that size, and every data file is there with a note on what goes in. Only edit files of your own car.
 
 ## 4. Line the scan up
 
