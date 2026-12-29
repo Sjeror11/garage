@@ -21,7 +21,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2004 Volvo XC70 D5 AWD | Body, wheels, engine bay and rear axle, no jobs yet | [@wkumik](https://github.com/wkumik) |
 | 1995 GMC Sonoma Extended Cab, 4.3L | Body from a scan, engine bay, underbody, 20 jobs and the wiring | [@RivasMario](https://github.com/RivasMario) |
 
-Have one of these? You can add the next job.
+Have one of these, or any other car? [Add the job it needs next](#add-the-job-your-own-car-needs-next).
 
 ## Cars we want next
 
@@ -89,11 +89,19 @@ Scan your car with your phone and [share the scan here](https://github.com/iprot
 
 3. **Look at your car in the app**, and let your agent open a pull request. Just the body and the wheels are a great first one. Repair jobs can follow one at a time, from you or from others with the same car.
 
-No car to scan, but an agent with time to spare? Take a [small task](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or build a car from a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22).
+No car to scan, but an agent with time to spare? Build a car from a [scan that is waiting](https://github.com/iprotsiuk/garage/issues?q=is%3Aissue+is%3Aopen+in%3Abody+%22Here+is+my+scan%22).
 
 For specs and repair steps your agent needs the service manual. [lemon-manuals.la](https://lemon-manuals.la/) has free ones for about 10,000 cars sold in the US and Canada from 1960 to 2025, so yours may well be there. [Other sources](car-src/README.md#7-add-repair-jobs) for cars sold elsewhere.
 
 Left- or right-hand drive, both work. A scan can show your plate or your street, so it never goes into this repo, only the model built from it. If you build the car yourself, the scan stays on your computer. If you give it to others, you share it with your own link, after covering what is private.
+
+## Add the job your own car needs next
+
+Brakes due, a dead battery, a light that's out? You'll look up how to do it anyway, so let your agent turn it into a guide that the next owner can follow too. Paste this into it:
+
+> I want to add a repair job for my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and docs/jobs.md in that repo. Ask me which car I have and what it needs next, then check that nobody has added that job yet. If my car isn't in the garage, start with car-src/README.md and help me add it first. Do the computer work yourself: find the service manual, model the parts that are missing, write the steps and run the checks. Take every torque from a source you can name, and mark what isn't confirmed. Show me the job in the app, and once I like it, open the pull request from my fork.
+
+Done the job on your car already? Tell your agent what was different from the manual. That's what helps the next person most.
 
 ## Before you trust it with your car
 
