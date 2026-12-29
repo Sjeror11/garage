@@ -51,7 +51,8 @@ summary::after{content:"";width:9px;height:9px;margin:-5px 4px 0 2px;border:soli
 .saved{display:flex;align-items:center;gap:8px;margin:0 0 14px}.saved span{flex:1}.saved button:not(.quiet){padding:7px 13px}.saved button:hover{background:var(--over)}
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;overflow-wrap:break-word;hyphens:auto;margin:0 0 20px;padding:14px 0;border-block:1px solid var(--hair)}
 dt{font-size:15px;color:var(--soft)}dd{margin:0;line-height:1.3;font-weight:600}
-.check{display:inline-block;padding:0 5px 1px;border:1.5px dashed currentColor;font-size:13px;font-weight:600;white-space:nowrap}
+.check{color:var(--soft);font-weight:500}
+:is(dl,ul,ol):has(.check)::after{content:"* To confirm on the car";display:block;grid-column:1/-1;font-size:13px;color:var(--soft)}
 
 /* a step: the text on top, all steps folded under it, the buttons at the bottom */
 [data-mode=guide] #sheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}

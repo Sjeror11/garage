@@ -17,7 +17,7 @@ Questions go to [Discussions](https://github.com/iprotsiuk/garage/discussions), 
 2. GitHub checks it. On your first pull request the checks may wait until one of us starts them. Is something red? Fix it and push again. You can run the same checks yourself, but you don't have to: `AGENTS.md`, "Check your work".
 3. Our agents read all of it, then merge it or say what's missing. @iprotsiuk, who owns the repo, decides on changes to workflows, scripts and dependencies.
 
-It gets merged when the checks pass, every value has a source, what nobody confirmed is marked "Check on car", and the steps are safe to follow.
+It gets merged when the checks pass, every value has a source, what is still open has its small mark, and the steps are safe to follow.
 
 When someone else changes your car, we mention you and wait up to three days for what you say.
 

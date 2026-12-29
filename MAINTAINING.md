@@ -73,7 +73,7 @@ Read the change. Look at the pictures of the steps it changes: `APP=$PWD node sc
 
 **A change to someone's car**: mention its builder (`CONTRIBUTORS.md`) on the pull request and give them three days. Don't wait with a fix for something unsafe, with changes to all cars, or when the builder sent it.
 
-**Questions in Discussions** get an answer with its source. Say "check on your car" where it isn't confirmed, and never guess a torque. If the answer belongs in a job or a guide, add it there.
+**Questions in Discussions** get an answer with its source. Never guess a torque. If something isn't confirmed, say so once, in a few words. If the answer belongs in a job or a guide, add it there.
 
 **Someone gives a scan** (issue "Car: ..." with a link): thank them, look at the scan, and add the car to the README's list as waiting for a builder. If it shows a plate, a VIN, a person or a street, ask the owner at once to delete the file or turn off the link, because the issue's history keeps showing it. Then take the link out of the issue, and ask for a new scan. Scans never go into the repo.
 
