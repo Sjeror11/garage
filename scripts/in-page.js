@@ -1,5 +1,6 @@
 // Runs inside the page, for the scripts that open the app: the steps and checks of the jobs, and what can be told about one without drawing it.
 import * as THREE from 'three';
+import { prefix } from '/js/car.js';
 const D = garage.debug, { ray, camera } = D, get = async f => (await import(`/${garage.at}data/${f}.js`)).default, pause = () => new Promise(r => setTimeout(r, 5));
 
 // all 3D files in, nothing drawn until `drawing(true)`
@@ -19,10 +20,10 @@ const ways = c => { const way = { [c.start]: [] }, queue = [c.start]; for (const
 export async function steps(only) {
   const C = await get('checks'), J = await get('jobs'), T = [], seen = new Set();
   for (const j in J) { if (only?.length && ![only].flat().includes(j)) continue; for (const side of J[j].sides ? ['driver', 'passenger'] : ['driver']) {
-    const set = () => { localStorage['garage-side-' + j] = JSON.stringify(side); }, tail = side === 'passenger' ? ' (passenger)' : '', way = C[j]?.start ? ways(C[j]) : {}; set();
+    const set = () => { localStorage['garage-' + prefix + 'side-' + j] = JSON.stringify(side); }, tail = side === 'passenger' ? ' (passenger)' : '', way = C[j]?.start ? ways(C[j]) : {}; set();
     const add = (name, key, s, go) => T.push({ name: name + tail, key, side, s, open: async () => { set(); go(); await ready(); } });
-    for (const q in C[j]?.steps || {}) if (C[j].steps[q].ask) add(`${j} check ${q}`, `${j}?${q}`, C[j].steps[q], () => { localStorage['garage-check-' + j + (tail && '@passenger')] = JSON.stringify({ path: way[q] || [], at: q }); garage.check(j); });
-    for (const id of C[j] ? Object.keys(C[j].ends).map(e => j + '/' + e) : [j]) garage.plan(id).steps.forEach((s, i) => { const u = [j, s.proc, s.i, s.side].join(); if (!seen.has(u)) { seen.add(u); add(`${id} step ${i + 1}`, `${s.proc} ${s.i}`, s, () => { for (const t of ['', '@passenger']) localStorage.removeItem('garage-check-' + j + t); garage.guide(id, i); }); } });
+    for (const q in C[j]?.steps || {}) if (C[j].steps[q].ask) add(`${j} check ${q}`, `${j}?${q}`, C[j].steps[q], () => { localStorage['garage-' + prefix + 'check-' + j + (tail && '@passenger')] = JSON.stringify({ path: way[q] || [], at: q }); garage.check(j); });
+    for (const id of C[j] ? Object.keys(C[j].ends).map(e => j + '/' + e) : [j]) garage.plan(id).steps.forEach((s, i) => { const u = [j, s.proc, s.i, s.side].join(); if (!seen.has(u)) { seen.add(u); add(`${id} step ${i + 1}`, `${s.proc} ${s.i}`, s, () => { for (const t of ['', '@passenger']) localStorage.removeItem('garage-' + prefix + 'check-' + j + t); garage.guide(id, i); }); } });
   } }
   return T;
 }
