@@ -43,7 +43,7 @@ Adding a file that someone sent in: open their `.blend` with scripts off (`blend
 
 ## What the closed car hides
 
-`cars/KEY/model/inside.json` says for each mesh from which directions it can be seen while the car is whole, so that the app draws only those. A part that comes off uncovers what lies behind it. After you change a 3D file of a car that has one, run `APP=$PWD node scripts/inside.mjs cars/KEY` (about 12 minutes) and commit the file; the check says so if you forget. `scripts/test-inside.mjs` compares pictures with and without it. A car without the file draws everything, which is slower but never wrong. `states` in the file can hold more records, such as one of the car without its hood: a mesh stays out of the picture if any of them hides it.
+`cars/KEY/model/inside.json` says for each mesh from which directions it can be seen while the car is whole, once closed and once with its body hidden, so that the app draws only those. A part that comes off uncovers what lies behind it. After you change a 3D file of a car that has one, run `APP=$PWD node scripts/inside.mjs cars/KEY` (about 8 minutes) and commit the file; the check says so if you forget. `scripts/test-inside.mjs` compares pictures with and without it. A car without the file draws everything, which is slower but never wrong. `states` in the file can hold more records, such as one with its hood off: a mesh stays out of the picture if any of them hides it.
 
 ## Rules for the release
 
