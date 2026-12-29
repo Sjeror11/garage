@@ -2,9 +2,11 @@
 
 ## Build the 3D files
 
-Pure Python 3 (stdlib only, no Blender required):
+Python 3 with `numpy` and `pillow`, no Blender required:
 
     python3 car-src/gmc-sonoma-1995-ext/build.py
+
+Then make `base` and `body` smaller, as `car-src/README.md` shows, and put them back with `scripts/put-model.mjs`. The app's files went from 20 MB to 6 that way.
 
 This generates `base.glb` (chassis, ladder frame, 4.3L V6 TBI engine, 4L60-E transmission, 2WD front suspension, rear axle, wheels, brakes, battery, electrical modules, interior) and `body.glb` (outer sheet metal, glass, grille, lights, doors, 6 ft Fleetside bed, optional LEER canopy), then runs `scripts/put-model.mjs` to write `cars/gmc-sonoma-1995-ext/model/base.glb.txt` and `body.glb.txt`.
 

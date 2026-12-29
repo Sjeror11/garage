@@ -16,6 +16,7 @@ export default {
       },
       relayFeed: {
         part: 'relayCenter',
+        seeThrough: ['hood'],
         area: 'cabin',
         do: 'Open the access panel behind the glove box, pull the horn relay (GM 12077866), and probe socket pins C3 and C4 to body ground with a test light.',
         tools: ['testLight', 'flashlight'],
@@ -27,6 +28,7 @@ export default {
       },
       columnGround: {
         part: 'relayCenter',
+        seeThrough: ['hood'],
         area: 'cabin',
         do: 'Clip the test light to +12 V and probe relay socket pin A3 while a helper presses the steering wheel horn pad.',
         tools: ['testLight', 'helper'],
@@ -38,6 +40,7 @@ export default {
       },
       hornPower: {
         part: 'horn',
+        seeThrough: ['headlight'],
         area: 'bay',
         do: 'Reinstall (or swap) the horn relay and probe the dark green wire at the horn plug to battery negative while pressing the horn pad.',
         tools: ['testLight', 'helper'],
@@ -96,6 +99,7 @@ export default {
       },
       flasherCheck: {
         part: 'convenienceCenter',
+        seeThrough: ['steeringWheel'],
         area: 'cabin',
         do: 'Locate the convenience center behind the center of the dash and swap or test the turn signal flasher (pin E PNK input -> pin D PPL output).',
         tools: ['testLight', 'flashlight'],
@@ -157,6 +161,7 @@ export default {
       },
       modulePower: {
         part: 'wiperMotor',
+        seeThrough: ['hood'],
         area: 'bay',
         do: 'At the firewall wiper motor module connector, probe pin C (yellow wire) to battery negative with key in RUN.',
         tools: ['testLight', 'key', 'flashlight'],
@@ -168,6 +173,7 @@ export default {
       },
       moduleGround: {
         part: 'groundG117',
+        seeThrough: ['hood'],
         area: 'bay',
         do: 'Clip the test light to +12 V and probe wiper module pin B (black ground wire) to test its ground path to G117 on the rear of the right cylinder head.',
         tools: ['testLight', 'flashlight'],
@@ -208,6 +214,7 @@ export default {
     steps: {
       domeFuse: {
         part: 'fuseBlock',
+        seeThrough: ['door'],
         area: 'cabin',
         do: 'Check Fuse 2 (HORN-DIM 20 A) on the left dash fuse block. It supplies constant 12 V on the orange wire to the dome lamp and courtesy lamps.',
         tools: ['testLight', 'flashlight'],
