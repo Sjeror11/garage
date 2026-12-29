@@ -380,7 +380,7 @@ function openPart(id, point, tapped) {
   const p = parts[id], sheet = $('detail'), near = joined(id), work = live.mode === 'guide' ? { own: [], other: [] } : jobsOf(id);
   if (!open) open = { tag: $('tag').textContent }; const apart = finger.matches && live.mode === 'guide', bar = $('named');
   bar.hidden = !(tapped && finger.matches && sheet.hidden);
-  if (!bar.hidden) { document.body.dataset.part = id; $('tag').textContent = bar.firstChild.textContent = p.name; $('more').onclick = () => openPart(id, point); view.select(id, point, apart); return peel(); }
+  if (!bar.hidden) { document.body.dataset.part = id; $('tag').textContent = bar.firstChild.textContent = p.name; $('more').onclick = () => openPart(id, point); view.select(id, point, apart); peel(); $('hideNamed').disabled = view.needed(id); return; }
   const runs = browsing() || live.mode === 'circuit' ? Object.keys(circuits).filter(c => stopsOf(circuits[c]).some(s => partAt(s.node) === id)) : [];
   const shut = el('button', { id: 'shut', on: closePart, title: 'Close (Esc)' }); shut.setAttribute('aria-label', 'Close details');
   shut.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3"/></svg>');
@@ -413,10 +413,10 @@ function peel() {
   $('peel').hidden = !view?.peeled(); const id = document.body.dataset.part, hide = $('hide'); if (!open || !hide) return;
   hide.textContent = view.isHidden(id) ? 'Show' : 'Hide'; hide.disabled = view.needed(id); press($('isolate'), view.isolated() === id);
 }
-function hidePart() { const id = document.body.dataset.part; if ($('hide').disabled) return; if (view.isHidden(id)) return view.unhide(id); view.hide(id); closePart(); }
+function hidePart() { const id = document.body.dataset.part; if (!open || view.needed(id)) return; if (view.isHidden(id)) return view.unhide(id); view.hide(id); closePart(); }
 const isolatePart = () => view.isolate(document.body.dataset.part), zoomPart = () => view.zoomTo(document.body.dataset.part);
 function closePart(still) {
-  if (!open) return; const { tag } = open; shutPart(); settle($('gl')); $('tag').textContent = tag; view?.deselect(still === true);
+  if (!open) return; const { tag } = open; shutPart(); ['gl', 'tools', 'keys'].forEach(k => settle($(k))); $('tag').textContent = tag; view?.deselect(still === true);
 }
 
 // ---- the tools of a job, collected from its steps. Pointing at a tool, clicking it or moving to it with Tab shows the steps that need it
@@ -562,7 +562,7 @@ const bodyButtons = () => { $('hood').hidden = !view?.hasHood(); $('body').hidde
 $('hood').onclick = () => { view.raiseHood(!view.raised()); bodyButtons(); };
 $('undo').onclick = () => view.undo(); $('showAll').onclick = () => view.showAll();
 $('body').onclick = () => { view.stripBody(!view.stripped()); bodyButtons(); const id = document.body.dataset.part; if (id && view.stripped() && view.inBody(id)) closePart(); };
-$('unname').onclick = () => closePart();
+$('unname').onclick = () => closePart(); $('hideNamed').onclick = hidePart;
 $('reset').onclick = () => { view.recentre(); $('reset').hidden = true; };
 // ---- mouse and keyboard, or fingers
 const list = finger.matches ? [['Turn', 'Drag'], ['Move', 'Drag with two fingers'], ['Zoom', 'Pinch'], ['Name of a part', 'Tap'], ['Zoom to a part', 'Double tap']] : [['Turn', 'Drag'], ['Move', 'Right-drag or Shift-drag'], ['Zoom', 'Scroll'], ['Part details', 'Click'], ['Zoom to a part', 'Double-click or F'], ['Hide part', 'H'], ['Isolate part', 'I'], ['Close details', 'Esc'], ['Hide or show the body', 'B'], ['Reset view', 'R'], ['Open or close the hood', 'O'], ['Undo hide or isolate', 'U'], ['Show all', 'A'], ['Next or previous step', '→ or ←'], ['Answer a check', '1 to 9'], ['Find', '/']];
