@@ -30,7 +30,7 @@ h1{font-size:25px;line-height:1.15;font-weight:700}
 .block{margin-bottom:26px}
 .rows>li+li,.lines li+li,.ticks li+li,.notes li+li{border-top:1px solid var(--hair)}
 .row{display:flex;align-items:baseline;gap:14px;width:calc(100% + 16px);margin:0 -8px;padding:11px 8px 12px;border:0;border-radius:0;text-align:left;font-weight:500}
-.row span{flex:1}.row small{flex:0 1 auto;max-width:55%;font-size:15px;font-weight:500;color:var(--soft);text-align:right}
+.row span{flex:1}.row .by{display:block;font-size:15px;font-weight:500;color:var(--soft)}.row small{flex:0 1 auto;max-width:55%;font-size:15px;font-weight:500;color:var(--soft);text-align:right}
 .notes small{display:block;max-width:none;margin-top:2px;text-align:left}
 .folds{margin-bottom:26px;border-block:1px solid var(--hair)}#sheet>.folds:first-child{border-top:0;margin-top:-16px}.folds:empty{display:none}.fold+.fold{border-top:1px solid var(--hair)}
 summary{display:flex;align-items:center;gap:12px;margin:0 -8px;padding:14px 8px 15px;font-size:19px;line-height:1.2;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary span{flex:1}summary small{font-size:15px;font-weight:500;color:var(--soft)}
