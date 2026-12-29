@@ -1,0 +1,21 @@
+// Safety notes referenced by procedures on the 1995 GMC Sonoma.
+export default {
+  stands: 'Support the truck on jack stands under the boxed front frame rails or rear axle tubes before going under it. Never rely on a jack alone.',
+  wheels: 'Park on level ground, shift to Park, and chock the wheels that stay on the ground before lifting.',
+  hotOil: 'Warm oil drains better, but hot oil and the exhaust Y-pipe cause burns. Wear gloves and let the exhaust cool.',
+  usedOil: 'Wash used engine oil or transmission fluid off your skin right away and capture all fluid for recycling.',
+  batteryShort: 'Disconnect the negative battery cable first and reconnect it last. A wrench touching the positive terminal and metal causes a short.',
+  batteryGas: 'Batteries release explosive hydrogen gas. Keep sparks and open flame away and wear eye protection.',
+  running: 'Keep hands, hair, clothing, and tools clear of the serpentine belt and fan while the engine runs.',
+  brakeSafety: 'A glowing red BRAKE light can mean low fluid or hydraulic failure. Never drive until low fluid and leaks are ruled out.',
+  noParkingBrake: 'Until this is fixed the parking brake may not hold. Chock the front wheels; with the rear in the air, Park does not hold the truck.',
+  openLatch: 'Open the latch again with the handle before you close the hood, or the hood cannot latch and may be damaged.',
+  brakeDust: 'Old brake dust can hold asbestos. Do not blow it off; wet it with brake cleaner and wear a mask. Keep oil and grease off the shoes.',
+  dlcPower: 'DLC pin 16 is always-hot +12 V battery power. Measure every pin with the key ON before connecting a wire; never connect anything to pin 16.',
+  coilSpring: 'Front coil springs stay seated inside the frame pocket during shock replacement, but never unbolt ball joints or control arm pivots without a safety chain.',
+  airbag: '1995 Sonomas have a driver airbag. Point wheels straight, turn key to LOCK and remove it, disconnect negative battery cable, pull the airbag fuse, wait 10 minutes, and unplug the yellow CPA connector at the base of the column. Never probe yellow wires.',
+  seatbeltSafety: 'Nobody rides in a seat whose seat belt anchor is unbolted. Keep wet rags over the nylon webbing and plastic trim if applying heat to a seized B-pillar bolt.',
+  seamSealer: 'Use paintable automotive urethane seam sealer (such as 3M, SEM, or DAP AMP) — never household acetic-cure silicone, which causes rust on bare steel.',
+  radioWiring: 'Never cut the factory truck radio plug; always use a Metra 70-1858 adapter. Never parallel dash speakers with door speakers without verified non-polarized inline capacitors.',
+  leafTension: 'Rear leaf spring packs are under high tension. Clamp the pack tightly on both sides of the center bolt with C-clamps or a vise before removing the center bolt.',
+};
