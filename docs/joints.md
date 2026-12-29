@@ -53,9 +53,10 @@ A better model of the same part keeps its object name, its origin and its joints
 
 ## Parts that move
 
-`BLOCKED` means that a part catches on another one as it comes off or goes on, along the `motion` of its step. It starts from where the job has put it, and lids that are open count as open.
+`node scripts/moves.mjs cars/KEY` finds parts that run into others as they come off or go on, in every car. `./update.py check` runs it and calls what it finds `move: ...`. It starts from where the job has put the part, and lids that are open count as open.
 
-- What two parts touch or overlap in their place is stored at the start and stays quiet. Only what the move adds counts: a contact somewhere new, or an overlap that gets deeper.
-- The depth is how far aside the part would have to be to miss the other one, in cm. Less than 0.25 is let through, and 5 means 5 or more.
-- The number after the step is all its depths added up, so one more part in the way makes it worse.
-- To fix one, change `out` in the step's `motion`, or take off first what is in the way. Hoses, wires and turns in place aren't tested.
+- Only the first move of a `pull` or `fit` is looked at, because the app fades the part out on the second. Keep the first one short, 2 to 5 cm, and straight off the mount.
+- What two parts touch or overlap in their place stays quiet. Only what the move adds counts: a contact somewhere new, or an overlap that gets deeper.
+- The number is how far aside the part would have to be to miss the other one, in cm. Less than 0.25 is let through, and 5 means 5 or more.
+- To fix one, change `out` in the step's `motion`, or take off first what is in the way. If nobody would notice, because the other part is hidden or bends, leave it on the known list.
+- Hoses, wires and turns in place aren't tested.

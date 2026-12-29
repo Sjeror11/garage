@@ -19,6 +19,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2005 Mazda MX-5 Mazdaspeed (Miata, NB) | The whole car, 24 jobs and the wiring | [@iprotsiuk](https://github.com/iprotsiuk) |
 | 2013 Chevrolet Silverado 1500 LT Crew Cab | Body, wheels, engine bay and the oil change | [@TwistedTransistors](https://github.com/TwistedTransistors) |
 | 2004 Volvo XC70 D5 AWD | Body, wheels, engine bay and rear axle, no jobs yet | [@wkumik](https://github.com/wkumik) |
+| 1995 GMC Sonoma Extended Cab, 4.3L | Body from a scan, engine bay, underbody, 20 jobs and the wiring | [@RivasMario](https://github.com/RivasMario) |
 
 Have one of these? You can add the next job.
 

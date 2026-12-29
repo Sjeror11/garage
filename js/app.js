@@ -238,13 +238,15 @@ function openWiring() {
   screen = openWiring; const systems = [...new Set(Object.values(circuits).map(c => c.system))];
   openList('wiring', 'Wiring', el('div', { className: 'folds' }, ...systems.map(s => { const ids = Object.keys(circuits).filter(c => circuits[c].system === s); return fold('wiring ' + s, s, ids.length, rows(ids.map(circuitRow))); })));
 }
+const link = (href, textContent) => el('a', { href, target: '_blank', rel: 'noopener', textContent });
 // the cars in the garage. Another one starts the page again; what is saved for each stays
 function openCars() {
   leave();
   screen = openCars;
   openList('cars', 'Cars', block('In the garage', rows(cars.map(c => row(c.name, c === shown ? 'On show' : '', () => c === shown ? home() : showCar(c.id))))),
-    block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', el('a', { href: 'https://github.com/iprotsiuk/garage#readme', target: '_blank', rel: 'noopener', textContent: 'See how on GitHub' })),
-      el('p', {}, 'Rather not build it? ', el('a', { href: 'https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml', target: '_blank', rel: 'noopener', textContent: 'Just send a scan' }), ', and someone else can build the car from it.')));
+    car.credits && block('Credits for the ' + car.name, ...car.credits.map(c => el('p', {}, `${c.what}: based on “`, link(c.source, c.title), `” by ${c.by}, `, link(c.terms, c.license), c.changed ? ', changed for this app.' : '.'))),
+    block('Add your car', el('p', {}, 'Build your car from a 3D scan and add its repair jobs. ', link('https://github.com/iprotsiuk/garage#readme', 'See how on GitHub')),
+      el('p', {}, 'Rather not build it? ', link('https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml', 'Just send a scan'), ', and someone else can build the car from it.')));
 }
 // clears every job, after asking once
 function resetAll() {

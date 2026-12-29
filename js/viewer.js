@@ -83,13 +83,14 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   let step = null, focus = null, sel = null, pre = null, ghosts = [], away = null, t0 = 0, lit = [], thin = [], running = true;
   // what a mesh wears: glass while it is faint, else its glow or see-through copy, else its own material
   const dress = m => { const k = m.userData.k > 0, ghosted = m.userData.thin; m.material = k ? glass : m.userData.skin || m.userData.base; m.onBeforeRender = k ? glass.tell : () => {}; m.renderOrder = k ? lone() ? m.userData.wired ? -6 : -5 : 5 : m.userData.skin?.blending === THREE.CustomBlending ? 1 : 0; m.castShadow = !k && !ghosted && m.userData.r > .06; };
+  const airy = c => { c.blending = THREE.CustomBlending; c.blendSrcAlpha = THREE.OneFactor; }; // can be faded, and still hides its own far side
   const wear = (m, c, list) => { if (m.userData.skin) return; m.userData.skin = c; list.push(m); dress(m); };
   let plain = [], body = 1; // the selected part in its own look while another is previewed, and how solid it is
   const clearLight = () => { for (const m of [...lit, ...thin, ...plain]) { if (m.userData.thin) m.userData.skin.dispose(); m.userData.skin = null; m.userData.thin = false; dress(m); } lit = []; thin = []; plain = []; };
   // see-through copies of parts that stay on the car but block the view
   const ghost = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const c = m.userData.base.clone(); c.transparent = true; c.opacity = sel ? .035 : .09; c.depthWrite = false; m.userData.thin = true; wear(m, c, thin); } };
-  const light = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const base = m.userData.base; let c = m.userData.glow; if (!c) glow(c = m.userData.glow = base.clone(), base, size[id]); c.color.copy(base.color); if (sel?.linked && size[id] > .9 && !base.userData.wide) c.color.multiplyScalar(2.2); wear(m, c, lit); } };
-  const calmly = id => { for (const o of of(id)) for (const m of o.meshes) { const base = m.userData.base; let c = m.userData.plain; if (!c) { c = m.userData.plain = base.clone(); c.onBeforeCompile = base.onBeforeCompile; c.customProgramCacheKey = base.customProgramCacheKey; c.blending = THREE.CustomBlending; } c.opacity = base.opacity * body; wear(m, c, plain); } };
+  const light = id => { for (const o of of(id)) for (const m of o.meshes) { if (m.userData.skin) continue; const base = m.userData.base; let c = m.userData.glow; if (!c) { glow(c = m.userData.glow = base.clone(), base, size[id]); airy(c); } c.color.copy(base.color); c.opacity = base.opacity; c.depthWrite = base.depthWrite; if (sel?.linked && size[id] > .9 && !base.userData.wide) c.color.multiplyScalar(2.2); wear(m, c, lit); } };
+  const calmly = id => { for (const o of of(id)) for (const m of o.meshes) { const base = m.userData.base; let c = m.userData.plain; if (!c) { c = m.userData.plain = base.clone(); c.onBeforeCompile = base.onBeforeCompile; c.customProgramCacheKey = base.customProgramCacheKey; airy(c); } c.opacity = base.opacity * body; c.depthWrite = base.depthWrite; wear(m, c, plain); } };
   // paint-mark glow: strongest on the outline so the part keeps its own look; small parts glow all over
   function glow(c, base, s) {
     const flat = s < .5 ? .85 : .1;
@@ -259,7 +260,10 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const swung = (p, ax, rad, by) => T(by ? p.clone().add(by) : p).multiply(R(new THREE.Quaternion().setFromAxisAngle(ax, rad))).multiply(T(p.clone().negate())), sense = id => over(id) ? -1 : 1;
   // other parts that move in step with the motion, each its own way; k is how far it has got
   const along = (m, k) => { for (const a of m.also || []) for (const id of a.parts) poseHeld(id, a.out ? T(W(a.out, id).multiplyScalar(k)) : swung(W(a.pivot, id), W(a.axis, id).normalize(), sense(id) * a.deg * k * Math.PI / 180)); };
+  // `whole`: how solid the step's part is, 1 to 0. A part that comes off fades out on its second move, before it crosses anything, and fades in on the way back
+  let whole = 1;
   function animate(t) {
+    whole = 1;
     const m = step?.motion, shift = new THREE.Vector3(), p0 = step?.pose; taken.identity(); if (p0) hold(Object.fromEntries([p0].flat().flatMap(p => p.parts.map(id => [id, p]))), ease(span(t, .6, 2.6)), held); if (!m) return shift;
     if (m.kind === 'slide') {
       const l = lines[m.along], a = dist(m.from, l.L), b = dist(m.to, l.L), H = l.at(dist(m.home ?? m.from, l.L)), k = ease(span(t, .8, 2.2)) * (m.home == null ? 1 - ease(span(t, 4.4, 5)) : 1);
@@ -267,9 +271,9 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
       poseAll(T(B.p).multiply(R(q)).multiply(new THREE.Matrix4().makeScale(open, open, open)).multiply(T(H.p.clone().negate()))); shift.copy(B.p).sub(H.p);
     } else if (m.kind === 'pull' || m.kind === 'fit') {
       const p = m.pivot ? W(m.pivot, step.part) : middle[step.part], ax = W(m.axis || [0, 0, 1], step.part).normalize();
-      let k1, k2, w = 0;
-      if (m.kind === 'pull') { w = m.twist && t < 1.6 ? Math.sin(span(t, .4, 1.6) * Math.PI * 4) * m.twist * Math.PI / 180 : 0; const back = 1 - ease(span(t, 4.8, 5.3)); k1 = ease(span(t, 1.4, 2.3)) * back; k2 = ease(span(t, 2.2, 3.7)) * back; }
-      else { k2 = 1 - ease(span(t, .5, 2)); k1 = 1 - ease(span(t, 1.8, 2.8)); }
+      let k1 = 1, k2 = 0, w = 0;
+      if (m.kind === 'pull') { w = m.twist && t < 1.6 ? Math.sin(span(t, .4, 1.6) * Math.PI * 4) * m.twist * Math.PI / 180 : 0; if (!still) { const back = t > 4.4; k1 = back ? 0 : ease(span(t, 1.4, 2.3)); k2 = back ? 0 : ease(span(t, 2.2, 3.7)); whole = back ? span(t, 4.4, 5) : 1 - span(k2, 0, .35); } }
+      else { k2 = 1 - ease(span(t, 0, 1.5)); k1 = 1 - ease(span(t, 1.4, 2.4)); whole = still ? 1 : Math.min(1 - span(k2, 0, .35), 1 - span(t, 5, 5.3)); }
       shift.copy(W(m.out[0], step.part).multiplyScalar(k1)).add(W(m.out[1], step.part).multiplyScalar(k2));
       poseAll(T(p.clone().add(shift)).multiply(R(new THREE.Quaternion().setFromAxisAngle(ax, w))).multiply(T(p.clone().negate())));
     } else if (m.kind === 'turn') {
@@ -316,9 +320,10 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     const t = still ? 3 : Math.max(0, now - t0) % LOOP, shift = sel ? new THREE.Vector3() : animate(t), pulse = .32 + .2 * Math.sin(now * 4.2);
     // a big part marks itself, then lets its own surface show again
     const calm = sel && !pre && size[sel.id] > .9 && !lit[0]?.userData.base.userData.wide ? 1 - .82 * ease(span(now, sel.t + 1.8, sel.t + 3)) : 1;
+    if (!sel && step?.motion?.out) for (const id of [step.part, ...(step.with || [])]) for (const o of of(id)) for (const m of o.meshes) if (m.userData.skin) { m.userData.skin.opacity = m.userData.base.opacity * whole; m.userData.skin.depthWrite = m.userData.base.depthWrite && whole > .02; m.castShadow = whole > .5 && m.userData.r > .06; }
     for (const m of lit) m.userData.skin.emissiveIntensity = pre ? still ? .7 : pulse + .3 : (still ? .4 : pulse) * calm * (dim.visible ? .35 : 1); // a dimension line has to stand out from the glow
     if (dim.visible) gauge(step.measure);
-    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = force || stale || (!sel && (!!step?.pose || !!step?.motion && (step.motion.kind !== 'turn' || step.motion.also)) && tick % 2 === 0); stale = false;
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = force || stale || (!sel && (!!step?.pose || !!step?.motion && (step.motion.kind !== 'turn' || step.motion.also)) && tick % 2 === 0 && whole > 0); stale = false;
     lamp.position.copy(camera.position).add(lampOff.set(.5, .9, 0).applyQuaternion(camera.quaternion)); lamp.intensity += ((step ? 9 : sel && (sel.linked || roamed) ? iso ? 13 : 9 : trace ? 7 : focus || sel || roamed ? 5 : 0) - lamp.intensity) * (force ? 1 : .12);
     // work light under the car: comes on as the view drops below the engine
     const low = span(controls.target.y - camera.position.y, -.6, 2.5), drop = camera.position.y - controls.target.y;
@@ -330,7 +335,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     tiny(renderer.shadowMap.needsUpdate); renderer.render(scene, camera);
     const id = sel?.id || step?.part || focus?.id; let out = null;
     if (pre) { const a = o1.copy(pre.at).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 }; }
-    else if (id && of(id).some(o => o.visible)) { const a = (sel ? sel.spot.clone() : dim.visible && !step.label ? dim.position.clone().sub(shift) : step?.label ? W(step.label, step.part) : (parts[id].anchor ? W(parts[id].anchor, id) : middle[id].clone())).applyMatrix4(sel?.at || dim.visible && !step.label ? new THREE.Matrix4() : carry(id, t)).add(shift).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 && !sel?.lost }; }
+    else if (id && of(id).some(o => o.visible)) { const a = (sel ? sel.spot.clone() : dim.visible && !step.label ? dim.position.clone().sub(shift) : step?.label ? W(step.label, step.part) : (parts[id].anchor ? W(parts[id].anchor, id) : middle[id].clone())).applyMatrix4(sel?.at || dim.visible && !step.label ? new THREE.Matrix4() : carry(id, t)).add(shift).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 && !sel?.lost && (sel || whole > .3) }; }
     onFrame?.(out);
   }
   new ResizeObserver(() => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; if ((last?.wide || last?.fit) && !moved && !sel?.linked) { const [p, a] = place(last); if (fly) fly.p1 = p; else { camera.position.copy(p); controls.target.copy(a); } } draw(performance.now() / 1000, true); }).observe(canvas);
@@ -365,7 +370,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     clearLight(); restPose(); arrow.visible = dim.visible = false; settle(); const lead = pre?.id || sel?.id || step?.part || focus?.id;
     for (const id of ghosts) if (id !== lead && id !== sel?.id) ghost(id);
     if (sel) { if (!panels.has(lead) || pre) light(lead); if (pre) calmly(sel.id); return; }
-    const id = step?.part || focus?.id; if (id) light(id); arrow.visible = step?.motion?.kind === 'turn'; dim.visible = !!step?.measure; t0 = performance.now() / 1000 + .5;
+    const id = step?.part || focus?.id; if (id) light(id); if (step?.motion?.out) (step.with || []).forEach(calmly); arrow.visible = step?.motion?.kind === 'turn'; dim.visible = !!step?.measure; t0 = performance.now() / 1000 + .5;
   }
 
   // ---- model files. `fetch` only downloads one, `add` puts it on the car
@@ -492,6 +497,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }
