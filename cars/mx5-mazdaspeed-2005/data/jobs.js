@@ -20,7 +20,7 @@ import windows from './windows/jobs.js';
 const tray = proc => ({ proc, ifFitted: 'undertray' }), drain = [tray('openTrayDoor'), 'drainCoolant', tray('closeTrayDoor')], trayFile = { file: 'undertray', ifFitted: 'undertray' };
 const before = ['disconnectBattery', 'raiseFront', tray('removeUnderCover'), 'drainCoolant', 'removeAirHose1', 'removeStrutBar', 'removeAirPipe1', 'removePsBelt', 'loosenPumpPulley', 'removeAltBelt', 'disconnectRadiatorHoses', 'removeCoilsPlugs', 'removeValveCover', 'removeFrontPulleys', 'removeTimingCovers', 'removeTimingBelt'];
 const after = ['fitTimingBelt', 'setBeltTension', 'fitTimingCovers', 'fitFrontPulleys', 'fitValveCover', 'fitCoilsPlugs', 'connectRadiatorHoses'];
-const last = ['fitStrutBar', 'fitAirHose1', 'checkEngineOil', 'refillCoolant', 'checkAltBelt', 'checkPsBelt', 'checkFront', tray('fitUnderCover'), 'lowerFront'];
+const last = ['fitStrutBar', 'fitAirHose1', 'refillCoolant', 'checkAltBelt', 'checkPsBelt', 'checkFront', tray('fitUnderCover'), 'lowerFront', 'checkEngineOil'];
 const faint = [...bodyPanels, 'frontHarness', 'headlampHarness', 'engineHarness', 'radiator', 'radiatorCap', 'fans', 'condenser', 'intercooler', 'reservoir', 'reservoirHose', 'upperRadiatorHose', 'throttleHose', 'bypassHose', 'tee', 'thermostat', 'airHose1', 'airHose2', 'airHose8', 'airPipe1', 'airPipe5', 'airBypassValve', 'airBypassHose', 'vacuumHose', 'wastegateTee', 'wastegatePressure', 'wastegateActuator', 'wastegateValve', 'throttleElbow', 'psBelt', 'altBelt', 'waterPumpPulley', 'waterPumpPulleyBolts', 'crankPulley', 'crankPulleyBolts', 'crankSensorPlate', 'timingCoverUpper', 'timingCoverUpperBolts', 'timingCoverMiddle', 'timingCoverMiddleBolts', 'timingCoverLower', 'timingCoverLowerBolts', 'valveCover'];
 
 export default {
