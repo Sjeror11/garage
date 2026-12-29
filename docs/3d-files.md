@@ -41,6 +41,10 @@ You need Python 3.11 or newer, curl, and git with Git LFS, which keeps git from 
 
 Adding a file that someone sent in: open their `.blend` with scripts off (`blender --disable-autoexec`), and check it for names and paths. `./update.py check` does that too.
 
+## What the closed body hides
+
+`cars/KEY/model/inside.json` says from where each object of the closed car can be seen, so that the app draws only those. After you change a 3D file of a car that has one, run `node scripts/inside.mjs cars/KEY` (about 10 minutes) and commit the file; the check says so if you forget. A car without the file draws everything, which is slower but never wrong.
+
 ## Rules for the release
 
 - Never delete or replace a file in it, and leave "immutable releases" off in the repo's settings: older versions of the app need the old files, and new ones have to be added.

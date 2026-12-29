@@ -1,4 +1,4 @@
-import { cars, shown, show as showCar, car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits, colors, areas, files, first, pathsFile, sideName } from './car.js';
+import { cars, shown, show as showCar, car, parts, procedures, jobs, menu, checks, safety, toolbox, places, circuits, colors, areas, files, first, pathsFile, insideFile, sideName } from './car.js';
 import { createViewer } from './viewer.js';
 import { store, savedIn, connect } from './saved.js';
 
@@ -602,6 +602,11 @@ function callout(p) {
 
 home();
 // saved in the account too. What comes in from another browser shows at once, but never moves the user off a step
+// on the test page only: pictures a second while something moves, and how many objects each one takes. A tap turns the speedups off and on again
+const speed = document.title === 'garage test' && (() => {
+  let on = true, last = 0, gaps = []; const b = el('button', { id: 'speed', on: () => { on = !on; gaps = []; view.debug.brisk(on); } }); $('view').append(b);
+  return () => { const now = performance.now(); if (now - last < 500) gaps = [...gaps.slice(-29), now - last]; last = now; if (gaps.length) b.textContent = `${Math.round(1000 * gaps.length / gaps.reduce((a, g) => a + g))} fps\n${view?.debug.renderer.info.render.calls} objects\nspeedup ${on ? 'on' : 'off'}`; };
+})();
 connect(changed => {
   if (changed) { view?.refresh(); if (view && browsing()) rest(); }
   if (screen === openFitted || changed && !open && (screen === home || screen === openJobs)) screen();
@@ -609,6 +614,7 @@ connect(changed => {
 try {
   store.set('version', null); // left over from when there were two sets of parts
   const paths = await (await fetch(pathsFile)).json();
-  view = await createViewer($('gl'), { paths, parts, areas, files, absent, resting: atRest, onPeel: peel, onFrame: callout, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point, true) : closePart() });
+  const inside = await fetch(insideFile).then(r => r.ok ? r.json() : null).catch(() => null); // not every car has one
+  view = await createViewer($('gl'), { paths, parts, areas, files, inside, absent, resting: atRest, onPeel: peel, onFrame: p => { callout(p); if (speed) speed(); }, onMoved: () => { $('reset').hidden = false; }, onHover: hover, onPick: (id, point) => id ? openPart(id, point, true) : closePart() });
   $('view').classList.add('ready'); redraw(); window.garage = { ...view, guide, openJob, openJobs, openWiring, openFitted, openCars, at: shown.at, find, openCircuit, openPart, closePart, home, plan, check: runCheck, finish, ready: () => $('load').hidden, loaded: () => !busy && $('load').hidden && here.size > 0 };
 } catch (e) { console.error(e); $('load').textContent = 'The 3D view didn’t load. Reload the page to try again.'; }
