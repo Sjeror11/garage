@@ -12,6 +12,7 @@ Run them from the top of the repo. `./update.py check` runs what has to pass, an
 | `sheets.mjs FOLDER [JOB]` | Pictures of the steps that look different from main, or of every step of a job, 12 on a sheet. For the reviewer |
 | `in-page.js` | What these do inside the page: the steps, what can be seen, what flies through the camera |
 | `pic.mjs OUT.png 'code'` | A picture of the app after running some code in the page |
+| `moves.mjs cars/KEY` | Finds parts that run into others as they come off their mount. In every check. `--test` tries the check itself |
 | `follow.mjs cars/KEY` | Ties views and labels to their part, after adding or changing a step |
 | `new-car.mjs`, `put-model.mjs` | Start a car and give it its 3D files, see `car-src/README.md` |
 | `replace_in_blend.py` | Puts finished objects into a big `.blend` |
