@@ -21,7 +21,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: .25, maxDistance: 80, zoomToCursor: true }); controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   controls.target.set(0, -1, 0);
-  let fly = null, turned = false, turnedAt = -9, pace = 0, slow = false, dirty = 3, moved = false, roamed = false, look = true, stale = true;
+  let fly = null, turned = false, turnedAt = -9, pace = 0, slow = false, loading = 0, dirty = 3, moved = false, roamed = false, look = true, stale = true;
   controls.addEventListener('start', () => { fly = null; moved = true; if (sel) sel.back = null; if (pre) { pre.back = null; pre.free = true; } });
   controls.addEventListener('change', () => { dirty = 2; look = turned = true; if (moved) { roamed = true; onMoved?.(); } });
   // turning goes around the selected part, wherever it is on screen: OrbitControls turns around its target, the rest of the arc is added here
@@ -311,8 +311,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
     controls.update(); if (force) { camera.updateMatrixWorld(); fading(now, true); }
     if (look && !fly && (force || now - swept > .1 || now < swept)) { camera.updateMatrixWorld(); sweep(camera, now); } fading(now, force);
-    // on a device that can't keep up, the car is a little less sharp while it turns, and sharp again once it rests. `pace`: seconds from picture to picture while it turns
-    if (turned) { if (now > turnedAt) pace += (Math.min(.05, now - turnedAt) - pace) * (now - turnedAt < .5 ? .1 : 0); if (pace > .028) slow = true; turnedAt = now; } turned = false;
+    // on a device that can't keep up, the car is a little less sharp while it turns, and sharp again once it rests. `pace`: seconds from picture to picture while someone turns it and nothing is loading
+    if (turned) { if (moved && !fly && !loading && now > turnedAt) pace += (Math.min(.05, now - turnedAt) - pace) * (now - turnedAt < .5 ? .1 : 0); if (pace > .028) slow = true; turnedAt = now; } turned = false;
     const ratio = brisk && slow && !force && now >= turnedAt && now - turnedAt < .15 ? Math.min(1.5, sharp()) : sharp();
     if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); dirty ||= 1; }
     const lively = lit.length > 0 && !still; tick++;
@@ -376,11 +376,12 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   // ---- model files. `fetch` only downloads one, `add` puts it on the car
   const bytes = {}, fetch = (key, onProgress) => loaded[key] || (bytes[key] ||= get(files[key].model, onProgress).catch(e => { delete bytes[key]; throw e; }));
   function add(key, onProgress) {
+    if (!loaded[key]) loading++;
     return loaded[key] ||= fetch(key, onProgress).then(build).then(g => {
       delete bytes[key]; const fresh0 = [];
       for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); for (const o of fresh0) o.ball = around0(o);
       for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); border(); shells(); wireUp(); settle(true); prepare();
-    }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
+    }).finally(() => { loading--; }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
   }
   let entered = null;
   // `only`: 'driver' or 'passenger' for a job that is done on one side at a time
@@ -497,6 +498,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }
