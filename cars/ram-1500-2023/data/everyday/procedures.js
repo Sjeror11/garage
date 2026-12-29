@@ -1,5 +1,5 @@
 // Everyday jobs: battery, jump-start, coolant, thermostat and hoses, brake fluid, wheels, lights, cabin air filter and wiper blades.
-const batteryView = { from: [2.2, 15.2, 2.6], at: [5.7, 11.3, -1.2] }, holdView = { from: [1.6, 13.4, 1.6], at: [5.5, 9.8, -0.6] }, trayView = { from: [3.2, 17, 2.4], at: [6.9, 9.8, -0.7] };
+const batteryView = { from: [2.2, 15.2, 2.6], at: [5.7, 11.3, -1.2] }, holdView = { from: [1.6, 13.4, 1.6], at: [5.5, 9.8, -0.6] }, trayView = { from: [3.2, 17, 2.4], at: [6.9, 9.8, -0.7] }, groundView = { from: [6.4, 14.2, 7.2], at: [3.1, 8.6, 1.9] };
 const reservoirView = { from: [10, 17, 3], at: [3.6, 12, -1.2] };
 const wheelView = { from: [22, 7, 7], at: [9.2, 4.1, 0] }, wheelViewRear = { from: [22, 7, -28], at: [9.2, 4.1, -36.7] }, sideView = { from: [82, 15, -18.4], at: [8, 7.5, -18.4] };
 const railView = { from: [15, 5.5, 17], at: [4.4, 4.6, 6.5] }, railViewRear = { from: [16, 5.5, -58], at: [4.4, 6, -44] };
@@ -82,7 +82,7 @@ export default {
       { part: 'battery', do: 'Clamp one red end of the cables to the positive post of the other battery.', tools: ['jumperCables'], specs: [['Clamp', '1 of 4, red']], stuck: ['The free clamps must not touch each other or any metal.'], view: batteryView },
       { part: 'batteryClampPositive', do: 'Lift the cover of the truck’s positive post and clamp the other red end to it.', tools: ['jumperCables'], specs: [['Clamp', '2 of 4, red']], view: batteryView },
       { part: 'battery', do: 'Clamp one black end to the negative post of the other battery.', tools: ['jumperCables'], specs: [['Clamp', '3 of 4, black']], view: batteryView },
-      { part: 'batteryClampNegative', do: 'Clamp the last black end to the truck’s negative battery terminal.', tools: ['jumperCables'], specs: [['Clamp', '4 of 4, black']], stuck: ['Keep your face away from the battery. A small spark is normal.', 'Clamp it to the metal, not to the sensor or its plug.'], view: batteryView },
+      { part: 'vacuumPumpBracket', do: 'Clamp the last black end to bare, unpainted metal on the engine, such as this bracket or a large bolt.', tools: ['jumperCables'], specs: [['Clamp', '4 of 4, black'], ['Where', 'Away from the battery and the fuel injection']], stuck: ['Never clamp it to the negative post of the dead battery. The spark can make the battery explode.', 'Keep it clear of the belts and of the 48 V cable.'], view: groundView },
       { part: 'battery', do: 'Start the other vehicle and let it idle for a few minutes.', stuck: ['Keep the cables away from belts and fans.'], view: batteryView },
       { part: 'battery', do: 'Start the truck.', specs: [['Crank', '15 seconds at most'], ['Before the next try', 'Let the starter cool for 15 minutes']], stuck: ['If it only clicks, move the clamps a little so that they bite, and wait a few more minutes.', 'Pushing or towing the truck doesn’t start it.', 'If it cranks well but doesn’t start, the battery isn’t the problem.'], view: batteryView },
     ],
@@ -90,7 +90,7 @@ export default {
   jumpCablesOff: {
     name: 'Take the cables off', safety: ['running', 'batterySpark'],
     steps: [
-      { part: 'batteryClampNegative', do: 'Leave the engine running. Take the black clamp off the truck.', tools: [], specs: [['Order', 'The reverse of putting them on']], stuck: ['The free clamps must not touch each other or any metal.'], view: batteryView },
+      { part: 'vacuumPumpBracket', do: 'Leave the engine running. Take the black clamp off the engine.', tools: [], specs: [['Order', 'The reverse of putting them on']], stuck: ['The free clamps must not touch each other or any metal.'], view: groundView },
       { part: 'battery', do: 'Take the black clamp off the other battery.', tools: [], view: batteryView },
       { part: 'battery', do: 'Take the red clamp off the other battery.', tools: [], view: batteryView },
       { part: 'batteryClampPositive', do: 'Take the red clamp off the truck and close the cover of the post.', tools: [], view: batteryView },
