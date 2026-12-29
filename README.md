@@ -105,7 +105,7 @@ Done the job on your car already? Tell your agent what was different from the ma
 
 ## Where the data comes from
 
-Torques, fluids and the order of work come from service manuals. The 3D models are built from scans and photos of real cars, and each car's sources are in its folder in [car-src/](car-src/). Something doesn't match your car? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose) or send the fix, and the next owner has it easier.
+Torques, fluids and the order of work come from service manuals. The 3D models are built from scans and photos of real cars, and each car's sources are in its folder in [car-src/](car-src/). A small * in the app marks what is still to be confirmed on a car. Something doesn't match your car? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose) or send the fix, and the next owner has it easier.
 
 ## Run it yourself
 
