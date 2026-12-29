@@ -12,6 +12,14 @@ export function envScene(){
   add(9,5,[-3,12,3],7);add(3,12,[10,8,-3],3.2);add(7,2.4,[1,8,10],4.5);add(16,3,[0,5,-13],.12);add(2,9,[-13,5,2],.15);
   return s;
 }
+// less work for each pixel, for the same picture: no light that is off, no shadow on a side that faces away from the light,
+// and where a pixel is wider than the soft edge of a shadow, 4 looks at the shadow map instead of 16
+const chunk=THREE.ShaderChunk,patch=(name,from,to)=>{if(!chunk[name].includes(from))console.warn('three.js has changed: '+name);chunk[name]=chunk[name].replaceAll(from,to)};
+patch('lights_fragment_begin','RE_Direct( directLight,','if ( directLight.color != vec3( 0.0 ) ) RE_Direct( directLight,');
+patch('lights_fragment_begin','directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','directLight.color *= ( receiveShadow && max( dot( geometryNormal, directLight.direction ), dot( geometryClearcoatNormal, directLight.direction ) ) > 0.0 ) ? getShadow( directionalShadowMap');
+patch('shadowmap_pars_fragment','bool inFrustum = shadowCoord.x','vec2 wide = fwidth( shadowCoord.xy ) * .25;\n\t\tbool inFrustum = shadowCoord.x');
+patch('shadowmap_pars_fragment','vec2 f = fract( uv * shadowMapSize + 0.5 );',`if ( max( wide.x, wide.y ) > .4 * texelSize.x ) return mix( 1.0, .25 * ( texture2DCompare( shadowMap, uv - wide, shadowCoord.z ) + texture2DCompare( shadowMap, uv + wide, shadowCoord.z ) + texture2DCompare( shadowMap, uv + vec2( wide.x, - wide.y ), shadowCoord.z ) + texture2DCompare( shadowMap, uv + vec2( - wide.x, wide.y ), shadowCoord.z ) ), shadowIntensity );
+\t\t\tvec2 f = fract( uv * shadowMapSize + 0.5 );`);
 export function setup(renderer){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -44,7 +52,7 @@ export async function build(buf) {
   // <img> based texture loading works everywhere, including Safari
   l.register(parser => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img-textures' }; });
   const g = await l.parseAsync(buf, ''); await share(g.parser);
-  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; aoSpec(o.material); for (const t of [o.material.map, o.material.normalMap]) if (t) t.anisotropy = 8; } });
+  g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; aoSpec(o.material); for (const t of [o.material.map, o.material.normalMap]) if (t) t.anisotropy = 4; } });
   return g.scene;
 }
 // the model files repeat the same pictures of rubber, plastic and cast metal. The car keeps one of each, for less memory on the graphics chip, and so that the materials match
