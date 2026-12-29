@@ -7,9 +7,10 @@ Run them from the top of the repo. `./update.py check` runs what has to pass, an
 | `check-data.mjs cars/KEY` | Finds wrong ids, tools, torque units, missing parts and dead ends in a car's data. In every check |
 | `check-layout.mjs` | Everything in its place: folders, copies, imports, links in the guides. In every check |
 | `eslint.config.mjs` | Finds unused and undefined names. In every check |
-| `every-page.mjs` | Opens every page, check and step: errors, cut-off text, parts out of the picture. In every check |
-| `see.mjs --job JOB` | Lists steps whose part is hidden or too small |
-| `steps-once.mjs JOB FOLDER` | A picture of every step of a job |
+| `every-page.mjs` | Opens every page, check and step: errors, cut-off text, parts out of the picture or flying through the camera. In every check |
+| `see.mjs --job JOB` | Lists steps whose part is hidden, too small or flies through the camera |
+| `sheets.mjs FOLDER [JOB]` | Pictures of the steps that look different from main, or of every step of a job, 12 on a sheet. For the reviewer |
+| `in-page.js` | What these do inside the page: the steps, what can be seen, what flies through the camera |
 | `pic.mjs OUT.png 'code'` | A picture of the app after running some code in the page |
 | `moves.mjs cars/KEY` | Finds parts that run into others as they come off their mount. In every check. `--test` tries the check itself |
 | `follow.mjs cars/KEY` | Ties views and labels to their part, after adding or changing a step |

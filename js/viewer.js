@@ -315,7 +315,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     if (!sel && step?.motion?.out) for (const id of [step.part, ...(step.with || [])]) for (const o of of(id)) for (const m of o.meshes) if (m.userData.skin) { m.userData.skin.opacity = m.userData.base.opacity * whole; m.userData.skin.depthWrite = m.userData.base.depthWrite && whole > .02; m.castShadow = whole > .5 && m.userData.r > .06; }
     for (const m of lit) m.userData.skin.emissiveIntensity = pre ? still ? .7 : pulse + .3 : (still ? .4 : pulse) * calm * (dim.visible ? .35 : 1); // a dimension line has to stand out from the glow
     if (dim.visible) gauge(step.measure);
-    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = force || stale || (!sel && (!!step?.pose || !!step?.motion && (step.motion.kind !== 'turn' || step.motion.also)) && tick % 2 === 0); stale = false;
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = force || stale || (!sel && (!!step?.pose || !!step?.motion && (step.motion.kind !== 'turn' || step.motion.also)) && tick % 2 === 0 && whole > 0); stale = false;
     lamp.position.copy(camera.position).add(lampOff.set(.5, .9, 0).applyQuaternion(camera.quaternion)); lamp.intensity += ((step ? 9 : sel && (sel.linked || roamed) ? iso ? 13 : 9 : trace ? 7 : focus || sel || roamed ? 5 : 0) - lamp.intensity) * (force ? 1 : .12);
     // work light under the car: comes on as the view drops below the engine
     const low = span(controls.target.y - camera.position.y, -.6, 2.5), drop = camera.position.y - controls.target.y;
@@ -488,6 +488,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }

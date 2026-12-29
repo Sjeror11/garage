@@ -101,6 +101,8 @@ Model the left part. The right one is the same mesh, mirrored, with `_r` after t
 
 ## Look at it
 
-`steps-once.mjs` takes a picture of every step, and this lists the steps whose part is hidden, too small or out of the picture:
+This lists the steps whose part is hidden, too small or out of the picture, and those where a part fills the picture or flies through the camera as it moves. It needs no pictures:
 
     APP=$PWD node scripts/see.mjs --job JOB
+
+Fix what it lists. The pictures are for the reviewer: `node scripts/sheets.mjs FOLDER` puts the steps that look different from main on sheets of 12, with these notes in red.

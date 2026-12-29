@@ -365,7 +365,7 @@ def cars():
     return json.loads(r.stdout)
 
 
-NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|serve|check-data|moves|package)')      # no page of the app can look different after a change to these
+NO_PAGE = re.compile(r'.*\.md$|(docs|checks|\.github/ISSUE_TEMPLATE)/|LICENSE|cars/cover\.png$|scripts/(?!every-page|in-page|serve|check-data|moves|package)')      # no page of the app can look different after a change to these
 FOR_SEARCH = re.compile(r'<title>[^<]*</title>|<meta name="(?:description|claude:search)" content="[^"]*">')
 
 

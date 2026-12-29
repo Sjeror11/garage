@@ -35,13 +35,13 @@ A clone holds small pointer files instead of 3D files. `./update.py models` down
     node scripts/check-data.mjs cars/KEY          # seconds: ids, tools, torque units, dead ends
     node scripts/check-layout.mjs                    # a second: everything in its place, links, imports
     ./update.py check                                # about 2 minutes: the same, plus every page in Chrome
-    APP=$PWD node scripts/steps-once.mjs JOB /tmp/pictures   # a picture of every step of one job (run check once before)
+    APP=$PWD node scripts/see.mjs --job JOB          # a minute: steps whose part is hidden, too small or in the camera (run check once before)
 
 **You don't have to run any of these.** GitHub runs the checks on your pull request, except those for `car-src/mx5-mazdaspeed-2005/`. Read the result there and fix what is red; on a first pull request it may wait until one of us starts it. They are quicker here if you have what they need: `check-layout.mjs` needs only Node, the others also the app's 3D files, and `check` Chrome.
 
 `check` has to end with `all right`. It stops on notes that are new: fix them. Only if a note is harmless, run `./update.py check --accept`, commit `checks/known.json` and say why in the pull request.
 
-Changed what a step shows? Look at its pictures. A passing check doesn't mean the part can be seen.
+Changed what a step shows? Run `see.mjs` and fix what it lists. **Only the reviewer looks at pictures**, once, and only of the steps that look different: `APP=$PWD node scripts/sheets.mjs /tmp/sheets`. No sheet, nothing to look at.
 
 ## Where things are
 
