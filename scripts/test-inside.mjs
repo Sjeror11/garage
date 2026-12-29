@@ -3,7 +3,7 @@
 import fs from 'fs';import {start} from './serve.mjs';
 const [out,count=24,first=0]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const {g,end}=await start(720,480,false,{car:process.env.CAR||''});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x)};
 await g.evaluate(()=>garage.debug.stop());await g.waitForFunction('garage.loaded()',{timeout:290000});await g.waitForFunction('garage.debug.whole()',{timeout:90000,polling:500});await g.evaluate(()=>{const d=garage.debug;d.stop();d.set(9);
- const gl=d.renderer.getContext(),shot=(on,join=true)=>{d.brisk(on);d.join(join);d.draw(1000.2,false);const b=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,b);return[b,d.renderer.info.render.calls]};
+ const gl=d.renderer.getContext(),shot=(on,join=true)=>{d.brisk(on);d.join(join,false);d.draw(1000.2,false);const b=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,b);return[b,d.renderer.info.render.calls]};
  const W=gl.drawingBufferWidth*4,differ=(a,b)=>{const off=i=>Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24;let n=0,patch=0;for(let i=0;i<a.length;i+=4)if(off(i)){n++;if([-1,0,1].every(y=>[-4,0,4].every(x=>off(i+y*W+x))))patch++}return[n,patch]};
  // the same picture with and without: how many pixels differ, and the number of draw calls
  window.compare=()=>{d.controls.update();d.brisk(true);d.draw(1000,true);const holds=d.holds(),[a,n]=shot(true),[b]=shot(false),[c,m]=shot(true,false);d.join(true);d.brisk(true);return{holds,diff:differ(a,b),apart:differ(a,c),n,m}}});

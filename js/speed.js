@@ -17,11 +17,11 @@ export function speed(place, viewer) {
     const lights = scene.children.filter(o => o.isLight && o.castShadow), car = Object.values(nodes)[0].parent, sharp = renderer.setPixelRatio, at = r => { sharp.call(renderer, r); renderer.setPixelRatio = () => {}; }, back = () => { renderer.setPixelRatio = sharp; sharp.call(renderer, Math.min(devicePixelRatio, 2)); };
     const plain = on => { for (const m of scene.children) if (m.isBatchedMesh) { m.kept ??= m.material; m.material = on ? m.plain ??= Object.assign(m.customDepthMaterial.clone(), { onBeforeCompile: m.customDepthMaterial.onBeforeCompile, customProgramCacheKey: m.customDepthMaterial.customProgramCacheKey }) : m.kept; } };
     const tries = [['now', () => {}, () => {}], ['sharpness 1', () => at(1), back], ['almost no pixels', () => at(.1), back], ['no car', () => { car.visible = false; d.join(false); }, () => { car.visible = true; d.join(true); }], ['one plain color', () => plain(true), () => plain(false)],
-      ['no shadows', () => lights.forEach(l => { l.castShadow = false; }), () => lights.forEach(l => { l.castShadow = true; })], ['not hidden', () => d.brisk(false), () => d.brisk(true)], ['not joined', () => d.join(false), () => d.join(true)], ['now, again', () => {}, () => {}]];
+      ['no shadows', () => lights.forEach(l => { l.castShadow = false; }), () => lights.forEach(l => { l.castShadow = true; })], ['not hidden', () => d.brisk(false), () => d.brisk(true)], ['all triangles', () => d.join(true, false), () => d.join(true)], ['not joined', () => d.join(false), () => d.join(true)], ['now, again', () => {}, () => {}]];
     for (const [name, on, off] of tries) {
       real = [...lines, `${name} ...`].join('\n'); show(); await new Promise(f => setTimeout(f, 60)); on(); let r; try { r = measure(d); } finally { off(); } lines.push(`${name}: ${r[0].toFixed(0)} ms (${r[1].toFixed(0)})`);
     }
-    real = [...lines, `${renderer.domElement.width} x ${renderer.domElement.height}${renderer.extensions.has('WEBGL_multi_draw') ? '' : ', no multi-draw'}`].join('\n'); busy = false; show();
+    real = [...lines, `${renderer.domElement.width} x ${renderer.domElement.height}${renderer.extensions.has('WEBGL_multi_draw') ? '' : ', no multi-draw'}, ${/Safari\//.test(navigator.userAgent) ? 'browser' : 'inside an app'}`].join('\n'); busy = false; show();
   });
   setInterval(() => { if (!busy && viewer()?.beat) show(); }, 1000);
   return () => { const now = performance.now(); if (now - last < 500) gaps = [...gaps.slice(-29), now - last]; last = now; };
