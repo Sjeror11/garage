@@ -1,0 +1,156 @@
+# 2023 Ram 1500 Big Horn, crew cab, 5'7" box, 4x4, 5.7L with eTorque, dual exhaust
+
+The outer body, the wheels, the frame, the suspension, the steering, the brakes, the driveline, the exhaust, the engine, the transmission, the cooling, the air intake, both batteries, the brake lines, the fuel system, the main wiring, the air conditioning, the hitch, the spare tire, the inside of the doors and the cab. **There is no scan yet:** the sizes are published ones, and the shapes and places are estimates, built to a side photo, photos of a truck's underside and the drawings in the service manual. None of them is in the repo. Nothing here was measured on a real truck.
+
+## Build the 3D files
+
+From the repo's folder, with `pip install bpy`:
+
+    python3 car-src/ram-1500-2023/build.py /tmp --pictures      # body.glb, wheels.glb
+    python3 car-src/ram-1500-2023/chassis.py /tmp --pictures    # front_corner.glb, rear_corner.glb, steering.glb
+    python3 car-src/ram-1500-2023/driveline.py /tmp --pictures  # driveline.glb, exhaust.glb
+    python3 car-src/ram-1500-2023/engine.py /tmp --pictures     # engine.glb, engine_front.glb, engine_inside.glb, engine_wiring.glb
+    python3 car-src/ram-1500-2023/transmission.py /tmp --pictures  # transmission.glb, cooling.glb
+    python3 car-src/ram-1500-2023/systems.py /tmp               # brake_lines.glb, fuel.glb, electrical.glb
+    python3 car-src/ram-1500-2023/interior.py /tmp              # dash.glb, seats.glb, cabin.glb, cab_trim.glb
+    python3 car-src/ram-1500-2023/underbody.py /tmp             # frame.glb, underbody.glb, body_mounts.glb, hitch_spare.glb
+    python3 car-src/ram-1500-2023/underhood.py /tmp             # underhood.glb, front_end.glb, wipers_and_hood.glb, air_conditioning.glb
+    python3 car-src/ram-1500-2023/door_and_air.py /tmp          # door_inside.glb, door_inside_rear.glb, cabin_air.glb
+    node scripts/put-model.mjs ram-1500-2023 base /tmp/wheels.glb
+    for f in body frame front_corner rear_corner steering driveline exhaust engine engine_front engine_inside transmission cooling brake_lines fuel electrical engine_wiring dash seats cabin cab_trim underbody body_mounts hitch_spare underhood front_end wipers_and_hood air_conditioning door_inside door_inside_rear cabin_air; do node scripts/put-model.mjs ram-1500-2023 $f /tmp/$f.glb; done
+
+`shapes.py` has the sizes, materials and shapes that the scripts share. It also packs the finished files: normals take one byte per direction, or two in `body.glb` and `wheels.glb`, which makes the files about a quarter smaller. In `chassis.py` and `driveline.py` the mounting points come first, and the parts are built between them: move a point and its bracket, bushing and fasteners follow. The engine and the transmission are drawn level, with the crankshaft along z, and `seat` in `shapes.py` tips them into the truck: change `ENGINE` or `ANGLE` there to move both. The bends of the arms, bars, hoses and exhaust pipes are typed in, so check those by eye.
+
+## Where the values come from
+
+| Value | Source |
+|---|---|
+| Length 232.9 in, height 77.6 in, wheelbase 144.5 in | [MotorMatchup](https://www.motormatchup.com/catalog/RAM/1500/2023/Tradesman-4x4-Crew-Cab-5'7%22-Box), for the Tradesman with the same cab, box and drive |
+| Track 68.5 in in front, 68.1 in at the rear | [Ram 1500 fleet guide 2023](https://dealerimages.dealereprocess.com/image/upload/v1665425426/dvp/1640/DEP%20Commercial%20Content%20Athens/23DOMFLT_FBG_Ram_1500.pdf) |
+| Coil springs all around, twin-tube shocks, five-link rear axle, electric steering | The same fleet guide, and the manual |
+| Tires 275/55R20 | They come with the optional 20 inch wheels, which the photo shows. The Big Horn's standard size, and the only one that the manual names, is 275/65R18. Photos of the truck from below look more like an 18 inch wheel: the rim is about 0.61 of the tire. Marked `*` |
+| All torques, the number of pistons and their size, the minimum rotor thickness | Service manual, the Torque Specifications and Specifications pages of Front Suspension, Rear Suspension, Steering, Brakes, Tires & Wheels, Front Axle, Rear Axle, Driveshafts, Transfer Case, Exhaust, Engine, Fuel, Ignition, Cooling, Accessory Drive, Starting, Charging, eTorque, Automatic Transmission, Electronic Control Modules, Body, Frame, Hood, Wipers, Air Conditioning and Restraints |
+| Fluids, how much of them, firing order, spark plug gap, fuel pressure, opening temperature of the thermostat | Service manual, the same pages, in the entry for the engine with eTorque |
+| Axle ratio 3.21 | The label on the front axle of the truck in the photos. The rear axle has the same ratio |
+| Rear axle C235 | The manual lists two. The other one, 256RBI, comes with the Max Tow package and only with 3.92 |
+| Lug nuts M14 x 1.50, 22 mm, bolt circle 6 x 139.7 mm | Service manual, Tires & Wheels |
+| Rotors 378 x 30 mm in front, 375 x 22 mm at the rear | Parts shops: [front](https://www.americantrucks.com/dynamic-friction-ram1500-oe-replacement-premium-vented-6-lug-rotor-front-600-40120.html), [rear](https://www.americantrucks.com/dynamic-friction-ram1500-oe-replacement-premium-vented-6-lug-rotor-rear-600-40121.html). Their minimum thickness is the manual's. Marked `*`, as the manual gives 336 x 28 mm in front, thinner than its own minimum of 28.4 mm, and 350 x 22 mm at the rear |
+| Oil level of both axles, 3 to 6 mm below the fill hole | Service manual, the Fluid Check pages. The General Specifications pages also allow 0 to 3 mm |
+| Dual exhaust | The owner of the truck. The parts and how they join are the manual's dual layout; trucks with one tailpipe differ from the muffler back |
+| How many bolts and nuts | The text of the removal steps, and where it gives no number, the drawings: two each for the caliper adapters, the calipers, the rear jounce bumper, the master cylinder, each rear stabilizer bar bracket, the left mount of the front axle, each side of the exhaust manifold and each exhaust flange. On the engine and the transmission nearly all counts are read off the numbered or marked fasteners in the drawings |
+
+The service manual is on [lemon-manuals.la](https://lemon-manuals.la/Dodge%20and%20Ram/2023/): 1500 Big Horn, 4D Pickup Crew Cab, 5.7L, 4WD. It has two entries: engine code EZL is with eTorque, like this truck, and EZH is without. The torque pages of the brakes, steering and both suspensions are the same in both.
+
+## Belt jobs
+
+The steps, torques and the lock pin come from the manual's pages for the accessory drive belt, the water pump belt, both tensioners and the battery cables. It has no adjustment for either belt, so "Belt slips or squeals" looks for the cause.
+
+- What to look for on the belts and the stethoscope check are the manual's (Belt, Serpentine, Diagnosis And Testing, and eTorque System, MGU Noise). The listening and the water test follow what belt makers publish: [Gates](https://gates.com/us/en/industries/automotive/vehicle-aftermarket/power-up/identifying-and-addressing-causes-of-belt-noise.html), [Dayco](https://na.daycoaftermarket.com/wp-content/uploads/WBTEST-TB-0619-The-Water-Bottle-Test-Tech-Bulletin.pdf). That a stop fitted upside down makes the belt squeal or slip is the manual's.
+- The manual gives no socket sizes and no part numbers for the belts, so the steps don't either.
+- How far the tensioners swing in the pictures is estimated.
+
+## Service jobs
+
+The order of the steps, the torques, the fluids and the amounts are the manual's, for the engine with eTorque. What is not from it, or needs a look at the truck:
+
+- The 13 mm socket for the oil drain plug comes from [a list of drain plug sizes](https://lancelhoff.com/oil-drain-plug-sizes/) and [a parts shop](https://americantrucks.com/ram1500-pilot-point-engine-oil-pan-drain-plug-m14-150-head-size-13mm-090-172cd.html). The hex bits for the plugs of the transmission and the axles are not in the manual. These tools have a question mark.
+- Where to find Brake Service in the settings of the screen: the owner's manuals for [2019](https://www.manualslib.com/manual/2027851/Ram-1500-2019.html?page=135) and [2020](https://www.manualslib.com/manual/1737169/Ram-1500-2020.html?page=223). Marked `*`.
+- The transfer case is the 48-12 with part-time four-wheel drive. Trucks with a 4WD AUTO setting have a 48-11 or 48-13, which take another fluid. The step says so.
+- The oil for the rear axle depends on the axle ratio and on limited slip. The steps are not for the axle of the Max Tow package, which takes SAE 80W-90, 2.9 L, and 20 ft-lb (27 N·m) at the fill plug.
+- The spark plug socket, the bit for the small rotor bolts and the 3/8 in square drive for the transfer case plugs: the manual names no sizes. The drawings show a round head with a recess, and square holes. These tools have a question mark too.
+- That the 48 V cable is clipped to the brace of the motor generator is in the manual's drawing, not in its steps.
+- The manual disconnects the battery before it puts the parking brake in service mode. That needs the screen, so the steps do it the other way around.
+
+## Everyday jobs
+
+Battery, jump-start, coolant, thermostat, hoses, brake fluid, wheels, lights, cabin air filter and wiper blades. The order, the torques and the fluids are the manual's. What is not from it, or needs a look at the truck:
+
+- The bulb jobs are for lamps with bulbs. LED headlights, fog lights and taillights have none, and are replaced whole. Which ones this truck has is not known. The numbers of the headlight bulbs are from the owner's manual. For the others the steps say to read the old bulb.
+- Coolant: the manual fills only the bottle. Filling the radiator at its neck first, and pouring back as much as came out, is shop practice. The steps for the lower seal say "if one covers the drain", because the manual names a splash shield there that its drawings don't show.
+- Brake fluid: the order of the wheels and the bleeding are the manual's. Taking all four wheels off and drawing the old fluid out of the reservoir first are not. The manual's maintenance schedule has no interval for it.
+- Spare tire: the manual only says that it can be lowered and raised, and names the winch. Where the jack is, how the winch and the retainer work and the two lift points come from the [2022 owner's manual](https://www.manualslib.com/manual/3092908/Ram-1500-2022.html). The steps use a floor jack and stands, and only name the points for the truck's own jack.
+- Checking the lug nuts again after 25 miles, baking soda on the battery tray, water on the ends of hoses, and what to do if the pedal stays soft are shop practice.
+- Cabin air filter: every 15,000 miles on its own page, every 12,000 miles in the quick reference.
+
+## Values in the manual that don't agree
+
+All of them are marked `*`.
+
+- The three upper nuts of a front shock: "Upper Shock Mount to Frame" 46 ft-lb, new nuts, and "Shock Absorber Upper Nut" 52 ft-lb. Both are shown.
+- The shock rod nut: 26 ft-lb in two rows, and only one of them asks for a new nut.
+- The bracket bolts of the brake hoses: one row for front and rear gives 20 N·m and 16 ft-lb, though 20 N·m is 15 ft-lb, and another gives 12 N·m (9 ft-lb) for the front.
+- The plugs of the transfer case: 19 N·m and 15 ft-lb, though 19 N·m is 14 ft-lb.
+- The bolts between the rear driveshaft and the axle: one torque for M10 and one for M12, without saying which truck has which.
+- The nuts of the exhaust manifold heat shields: 89 in-lb (10 N·m) in the table and 70 in-lb (8 N·m) in the steps for the right side.
+- The nut that clamps the battery sensor to the negative post: 44 in-lb (5 N·m) in three tables and 62 in-lb (7 N·m) in the eTorque table. Both are shown.
+- The dry fill of the transmission: 8.98 qt (8.5 L) in the table of capacities and 9.5 qt (9 L) in the steps after an overhaul. The level check at the fill hole decides.
+- The nuts of the front brake lines: the manual has 13 ft-lb (18 N·m) for the front hose and 16 ft-lb (22 N·m) for a front junction block, and doesn't show which joint is which.
+- The bolts of the negative battery cable: 30 N·m is given as 22 and as 25 ft-lb for the engine, and one table has 20 N·m.
+- The nut of the positive cable at the fuse box: 8, 11 and 12 N·m in different tables. Two of them name the size of the stud, M6 and M8, and those are shown.
+- The bolts of the fuse box: 53 in-lb (6 N·m) in one table, 4 N·m in two others.
+- The clamp of the fuel filler hose: 3 N·m and 30 in-lb, though 3 N·m is 27 in-lb.
+- The fitted height of the valve springs: 50.0 mm in the table of the springs, and no more than 46.0 mm in the steps for grinding the valves.
+- The nuts of the 48 V cable channel under the floor: 53 in-lb (6 N·m) in one row and 44 in-lb (5 N·m) in another, without saying which channel is which.
+- The nut of the transmission cooler lines at the engine's oil pan: 5 ft-lb (7 N·m) in one place and 53 in-lb (5 N·m as printed) in another.
+- Thread lock on the bolts between the engine brackets and the mounts: the steps for the left mount ask for it on both sides, the steps for the right mount and for the engine don't mention it.
+
+Not marked, because one of the two is clearly a slip:
+
+- The cover under the front of the transmission: 40 ft-lb in both places, but one says 54 N·m and the other 50 N·m. 40 ft-lb is 54 N·m.
+- The bolts of the exhaust manifold: ten on each side in its own steps and drawings, eight on the page for a new engine.
+- What drives the water pump: one page says the main belt, but the pages and drawings for eTorque show a belt of its own.
+- Where the PCV valve, the knock sensors and the manifold pressure sensor sit: the descriptions differ from the steps and the drawings. The drawings are followed.
+
+## Estimates
+
+- How the length splits into front and rear overhang, and every height between the ground and the roof behind the hood: read off the side photo.
+- The badge on the hood follows the picture of the Mopar nameplate 68500542AA, the chrome one for the driver side. Its size and place, and the badge on the door, are by eye.
+- The badges on the tailgate follow pictures of the Mopar parts 68276332AA (ram's head), 68276321AC (BIGHORN) and 68276326AD (4x4). Where they sit, their size and the shape of the handle are averages measured on photos of Big Horn 4x4 trucks from 2019 to 2023. How far they stand out is by eye. Some trucks have them in black.
+- The hood, the front fenders, the grille, the headlights and the front bumper follow outlines measured on two public sources: the straight front photo in [NHTSA crash test report M20190315](https://nrd-static.nhtsa.dot.gov/reports/vehdb/v10000/v10700/v10725R001.pdf) (a 2019 quad cab with the same front; good to about 1 cm) and the side and top drawings in [Ram's body builder guide](https://medias.fcacanada.ca/bodybuilder/guide/ramtruck/2020/51/Dimensions/Crew_Cab_5apos7_Box_1150/Crew_Cab_5apos7_Box_1150/Crew_Cab_5apos7_Box_1462_en_us.html) for this cab and box (good to about 1.5 cm). Heights are 15 mm more than measured, as that truck stood on tires pressed flat by its weight.
+- How deep the dome and the channel of the hood are along its length, how far the parts of the grille stand out, and the depth of the lamps are by eye.
+- The grille has the pattern of the trucks in two photos from May 2023 ([crew cab](https://commons.wikimedia.org/wiki/File:Ram_Crew_Cab_DT_1500.jpeg), [quad cab](https://commons.wikimedia.org/wiki/File:Ram_Double_Cab_DT_1500.jpeg)). Trucks from 2019 and 2020 have horizontal bars. The headlights are the standard ones with reflectors. LED ones were an option with the same outline. The owner of the truck this is built for says the front mostly matches; the small differences are still to be found. The lower openings of the bumper are closed with mesh, as on trucks without tow hooks.
+- The width follows Ram's guide: 2,017 mm over the front and the rear fenders, 2,025 mm at the front seats, 2,029 mm at its widest and 2,482 mm over the mirrors. The model is within 6 mm of each. Sales sheets give 82.1 in (2,085 mm) for the body, and nothing in the guide is that wide. How far the doors lean in toward the windows, and the cab above them, follow the front view in the guide (good to about 1.5 cm). How the box narrows toward the tailgate follows its top view.
+- The bedliner: the owner's truck has a black one. It is drawn thin and with ribs on the floor. Whether it is sprayed on or a separate tray is not known yet.
+- The rear of the body follows drawings in the manual. The windshield's curve, the size of the box and how hollow the body is are by eye. The doors and the tailgate don't open.
+- Where each part under the truck sits: read off drawings that have no sizes. What is in front of what, above what and mounted on what follows them. The distances can be a few centimeters off.
+- The frame, the crossmembers, the mounts of the cab and the box, the hitch and the skid plates: outline, holes and counts follow the drawings, the sizes are by eye. The transmission crossmember sits about 35 cm further back than in the drawings, because the transmission does. The front mounts sit about 16 cm further back.
+- The spare tire hangs lower than on a real truck, because the rear bumper of the model is deep. Its size, 275/65R18, is an assumption: the sidewall tells. The hitch receiver is an option, and whether this truck has one is not known.
+- The skid plates under the front axle and the transfer case are on the truck in the photos. The holes in the front edge, the ribs of the transmission's oil pan, the pattern on its case, the sleeves on the catalytic converters and the rubber sections of the cooler lines follow the same photos.
+- The path of the 48 V cable under the floor and of the vent hoses of both axles is led around the parts of the model.
+- The two bolts on the right side of the front axle go through the whole mount. On the truck they are short, because the lug sits in front of the mount.
+- The lower arms and the steering knuckles in front follow the photos of the truck from below: one wide casting with deep edges, and a knuckle with two arms around the lower ball joint. The mounting points are the same as before.
+- The ground bolts: the manual gives 9 ft-lb (12 N·m) for the left front fender only. The other two places are taken to be the same. The nut of the oil cooler tube has the torque of the water pump nuts, because its page only points to that table.
+- The levers of the wipers sit under their pivots. There is no room above them below the cowl of the model.
+- The wipers: how arm, blade and cover join follows the manual's photos, and the pivots follow its drawing. The length of the blades, the slots of the cowl cover and the size of the taillight's sockets are by eye. The taillight's three sockets and its two screws follow the drawings.
+- Where the windshield ends at the bottom is by eye. It is set so that the wiper pivots come out of the cowl cover in front of the glass.
+- The liners in the front wheel openings: shape and screws follow a drawing. How far in they reach is set by the parts behind them.
+- Behind the door panels, the heater box, the airbags and everything in the four files of `underhood.py`: what is mounted on what and how many fasteners follow the drawings, sizes and places are by eye. Halogen lamps, the base sound system with six speakers, two temperature zones and the cabin air filter are drawn. Which of them this truck has is not known.
+- The sheet metal at the ends of the doors and between them, and the plate that carries the window drive, are plain. The air ducts to the rear floor lie inside the carpet, so they are flatter than on the truck.
+- The plate between the engine bay and the cab, which the brake booster and the steering shaft go through.
+- Where the hose joins the rear caliper, and at what angle.
+- The driveline and the exhaust: what joins what, and on which side each part sits, follow the drawings and the photos. The path of the pipes, the size of the converters, muffler and resonator, and the shape of the transfer case are by eye.
+- Which way the bolts of the transfer case's shift motor point. The manual's drawings of the truck show the motor along the truck, on the left; its close-up shows it across its bolts.
+- The rear bumper, the taillights, the crease and the handle of the tailgate, the high brake light and the place of the tailpipes below the bumper follow photos of two Big Horn 4x4 trucks from 2019, one of them a white crew cab with dual exhaust. Good to about 2 cm. The taillights are the standard ones with bulbs. LED ones were an option with the same outline.
+- The engine: bore, stroke and the angle between the cylinder banks are the manual's. All other sizes are read off its drawings in proportion, and can be 10 to 15 percent off. So is where the engine sits in the bay, and how far it is tipped.
+- The transmission, the radiator, the condenser, the air box, the battery and their brackets: the place follows the drawings, the sizes are by eye.
+- What the slide bushing bolt of the timing cover screws into: its place in the drawings puts it in front of the left cylinder head.
+- The paths of all hoses, pipes, cables and belts. How many ribs the belts have is not known.
+- The radiator support is a plain frame, and the top of the air box bracket too.
+- The order for the bolts of the valve covers is drawn for the right side only, so the app just says from the middle outward.
+- Inside the engine: stroke, bearing and valve sizes are the manual's. The shape of the pistons, rods, rockers, chain and oil pump is by eye.
+- The brake lines, the fuel and vapor lines and the wiring: what they join and on which side they run follow the drawings, the exact path is by eye. The small branches of the wiring are left out.
+- The cab: what is mounted on what follows the drawings. Sizes, places and the pattern of the seats are by eye. The truck was sold with a split bench or with bucket seats and a console, and with several screens. The split bench and the small screen are drawn. Which ones this truck has is not known.
+- The 48 V battery is drawn on the passenger side of the back wall, as in the manual's drawing.
+- The torque of the shifter's screws: the manual gives one for the "shifter control support bolts" and doesn't show which those are. Marked `*`.
+- The standard air box is drawn. Trucks with the Ram Airflow option have another one, over the engine.
+
+## Not there yet
+
+- A scan.
+- The tow hooks, the bolts of the front bumper, and the skid plate under the transmission.
+- The power hop damper on the rear axle. The manual has it, but not which trucks got one.
+- What is inside the transmission. The torques of the cylinder head bolts are on the cylinder head.
+- The vent hose of the transfer case, and a small black shield next to the transmission's oil pan with "5.7 L" on it. The photos show it, but its name and its fasteners are not known.
+- The wires of the sensors low on the engine, and most wiring inside the cab.
+- The flaps inside the heater box, and the tweeters of the larger sound systems.
+- The torque of the condenser bolts, the nuts of the motor generator's bridge, the coolant tubes of the transmission heater, the nuts between the transfer case and the transmission, and many small screws in the doors and the heater box: the manual gives none.
