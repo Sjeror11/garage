@@ -91,6 +91,7 @@ nav button{min-height:50px;display:flex;align-items:center;justify-content:cente
 #resume{position:absolute;left:18px;top:18px;width:330px;padding:14px 18px 4px;background:var(--sheet);border:1.5px solid var(--line);border-radius:3px}[data-part] #resume{display:none}
 #tools button,#keys{min-height:40px;padding:0 15px;background:#fff;color:#111315;border:1.5px solid #111315;font-size:16px}#tools button:hover,#keys:hover{background:#e4e7e7}
 #keys[aria-expanded=true]{background:#111315;color:#fff}
+#speed{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#111315;color:#fff;border:0;padding:6px 10px;font-size:13px}
 #keys{position:absolute;right:18px;bottom:18px}
 #keyList{position:absolute;right:18px;bottom:68px;width:340px;grid-template-columns:1fr;gap:0;margin:0;padding:12px 18px;background:var(--sheet);border:1.5px solid var(--line)}#keyList div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border:0}#keyList dt{color:var(--ink);font-size:16px}#keyList dd{font-size:16px;font-weight:500;color:var(--soft);text-align:right}
 

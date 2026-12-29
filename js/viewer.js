@@ -3,6 +3,7 @@ import { OrbitControls } from '../lib/OrbitControls.js';
 import { MeshBVH, acceleratedRaycast } from '../lib/three-mesh-bvh.module.js';
 import * as F from './fade.js';
 import * as places from './places.js';
+import { unseen } from './unseen.js';
 import { bodyPanels, hood, together, isWiring } from './car.js';
 
 const V = a => new THREE.Vector3(...a);
@@ -11,7 +12,7 @@ const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOOP = 5.4, panels = new Set(bodyPanels); // sheet metal: a tap or a look goes past it to what it carries
 
-export async function createViewer(canvas, { paths, parts, areas, files, onFrame, onMoved, onPick, onHover, onPeel, absent = () => false, resting = () => ({}) }) {
+export async function createViewer(canvas, { paths, parts, areas, files, inside, onFrame, onMoved, onPick, onHover, onPeel, absent = () => false, resting = () => ({}) }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const sharp = () => Math.min(devicePixelRatio, 2); renderer.setPixelRatio(sharp());
   const scene = setup(renderer); scene.background = null;
@@ -20,7 +21,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: .25, maxDistance: 80, zoomToCursor: true }); controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   controls.target.set(0, -1, 0);
-  let fly = null, turned = false, turnedAt = -9, dirty = 3, moved = false, roamed = false, look = true, stale = true;
+  let fly = null, turned = false, turnedAt = -9, pace = 0, slow = false, dirty = 3, moved = false, roamed = false, look = true, stale = true;
   controls.addEventListener('start', () => { fly = null; moved = true; if (sel) sel.back = null; if (pre) { pre.back = null; pre.free = true; } });
   controls.addEventListener('change', () => { dirty = 2; look = turned = true; if (moved) { roamed = true; onMoved?.(); } });
   // turning goes around the selected part, wherever it is on screen: OrbitControls turns around its target, the rest of the arc is added here
@@ -33,7 +34,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   };
 
   const root = new THREE.Group(); scene.add(root); // holds what `add` brings in
-  const nodes = {}, home = {}, owner = {};
+  const nodes = {}, home = {}, owner = {}, inner = unseen(inside, nodes, home);
   const adopt = o => { nodes[o.name] = o; if (!o.meshes) { o.meshes = []; o.fade = { k: 0, to: 0 }; o.traverse(m => { if (m.isMesh) { o.meshes.push(m); m.raycast = acceleratedRaycast; m.userData.base = m.material; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); m.userData.r = g.boundingSphere.radius * Math.abs(m.getWorldScale(new THREE.Vector3()).x); m.castShadow = m.userData.r > .06; } }); } home[o.name] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; };
   for (const id in parts) if (!parts[id].hidden) for (const n of parts[id].nodes) owner[n] = id;
   // ---- the whole car is always on show. A job works with some of the model files (`work`, null = no job is open); what belongs to others,
@@ -211,9 +212,9 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   // the same for the selected part, picked once: the nearest point that nothing solid covers. The view may turn after that, the point stays
   function seat(id, m) {
     sel.lost = false; const near = spot(id, m), cam = there(), p = new THREE.Vector3(), own = new Set(of(id).flatMap(o => o.meshes)), list = solid(), all = of(id).flatMap(cloudsOf).flatMap(c => Array.from({ length: c.n }, (_, i) => new THREE.Vector3().fromArray(c.p, i * 3))).filter(v => { p.copy(v).project(cam); return p.z < 1 && p.x > -.9 && p.x < free() - .1 && Math.abs(p.y) < .8; }).sort((a, b) => a.distanceToSquared(near) - b.distanceToSquared(near));
-    for (let i = 0; i < all.length; i = Math.max(i + 1, Math.floor(i * 1.5))) { const hit = (ray.set(cam.position, p.copy(all[i]).sub(cam.position).normalize()), ray.intersectObjects(list, false)[0]); if (hit && own.has(hit.object)) return hit.point; }
+    for (let i = 0; i < all.length; i = Math.max(i + 1, Math.floor(i * 1.5))) { const hit = (sight.set(cam.position, p.copy(all[i]).sub(cam.position).normalize()), sight.intersectObjects(list, false)[0]); if (hit && own.has(hit.object)) return hit.point; }
     // big flat panels have their corners out of sight: look over the screen instead, from the middle out
-    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { ray.setFromCamera(at.set(x, y), cam); const hit = ray.intersectObjects(list, false)[0]; if (hit && own.has(hit.object)) return hit.point; }
+    for (const [x, y] of Array.from({ length: 80 }, (_, i) => [(i % 10 - 4.5) / 5.5, (Math.floor(i / 10) - 3.5) / 5]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) { sight.setFromCamera(at.set(x, y), cam); const hit = sight.intersectObjects(list, false)[0]; if (hit && own.has(hit.object)) return hit.point; }
     sel.lost = true; return near; // out of sight: no leader line
   }
   const peel = f => { past.push([hidden, iso]); f(); if (sel) sel.back = null; settle(); ahead(); onPeel?.(); };
@@ -289,11 +290,14 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
 
   const carry = (id, t) => { const p = !sel && [step?.pose || []].flat().find(p => p.parts.includes(id)); return p ? stance(p, id, ease(span(t, .6, 2.6)), held[id]) : held[id] ? stance(held[id], id) : new THREE.Matrix4(); };
 
-  // what would be smaller than about 2 pixels is not drawn
-  const ball = new THREE.Vector3();
-  function tiny() {
+  // the ball around an object where it stands on the car: x, y, z and radius
+  const around0 = o => { const b = new THREE.Box3(), s = new THREE.Sphere(), all = o.meshes.map(m => m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld)); for (const a of all) b.union(a.getBoundingBox(new THREE.Box3())); b.getCenter(s.center); for (const a of all) s.radius = Math.max(s.radius, a.radius + a.center.distanceTo(s.center)); return { x: s.center.x, y: s.center.y, z: s.center.z, r: s.radius }; };
+  // what would be smaller than about 2 pixels is not drawn, nor what the closed body hides. For new shadows everything counts (`whole`), because light comes from elsewhere
+  const ball = new THREE.Vector3(); let brisk = true;
+  function tiny(whole) {
+    const hiding = brisk && !whole && inner.holds(camera.position);
     const k = canvas.clientHeight / Math.tan(camera.fov * Math.PI / 360) / 2;
-    for (const n in nodes) if (nodes[n].visible) for (const m of nodes[n].meshes) m.layers.set(!m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0);
+    for (const n in nodes) if (nodes[n].visible) if (hiding && inner.hides(n, camera.position)) for (const m of nodes[n].meshes) m.layers.set(1); else for (const m of nodes[n].meshes) m.layers.set(!m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0);
   }
 
   // ---- drawing: only when something moves
@@ -303,8 +307,9 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
     controls.update(); if (force) { camera.updateMatrixWorld(); fading(now, true); }
     if (look && !fly && (force || now - swept > .1 || now < swept)) { camera.updateMatrixWorld(); sweep(camera, now); } fading(now, force);
-    // a little less sharp while the view moves, so it keeps up on a slow computer, and sharp again once it rests
-    if (turned) turnedAt = now; turned = false; const ratio = !force && now >= turnedAt && now - turnedAt < .15 ? Math.min(1.5, sharp()) : sharp();
+    // on a device that can't keep up, the car is a little less sharp while it turns, and sharp again once it rests. `pace`: seconds from picture to picture while it turns
+    if (turned) { if (now > turnedAt) pace += (Math.min(.05, now - turnedAt) - pace) * (now - turnedAt < .5 ? .1 : 0); if (pace > .028) slow = true; turnedAt = now; } turned = false;
+    const ratio = brisk && slow && !force && now >= turnedAt && now - turnedAt < .15 ? Math.min(1.5, sharp()) : sharp();
     if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); dirty ||= 1; }
     const lively = lit.length > 0 && !still; tick++;
     if (!dirty && !lively && !force) return; if (dirty) dirty--;
@@ -322,7 +327,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     under.intensity = Math.max(2.6 * low, 2.4 * flat); if (low || flat) { under.position.copy(camera.position); under.position.y -= 3 * low; under.target.position.copy(controls.target); }
     glass.uniforms.mid.value = sel && !lone() ? Math.max(camera.position.distanceTo(sel.pivot), pre ? camera.position.distanceTo(pre.at) : 0) : 0;
     wide.value = trace && !iso ? 1.5 * 2 * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight : 0;
-    tiny(); renderer.render(scene, camera);
+    tiny(renderer.shadowMap.needsUpdate); renderer.render(scene, camera);
     const id = sel?.id || step?.part || focus?.id; let out = null;
     if (pre) { const a = o1.copy(pre.at).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 }; }
     else if (id && of(id).some(o => o.visible)) { const a = (sel ? sel.spot.clone() : dim.visible && !step.label ? dim.position.clone().sub(shift) : step?.label ? W(step.label, step.part) : (parts[id].anchor ? W(parts[id].anchor, id) : middle[id].clone())).applyMatrix4(sel?.at || dim.visible && !step.label ? new THREE.Matrix4() : carry(id, t)).add(shift).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 && !sel?.lost }; }
@@ -367,8 +372,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   const bytes = {}, fetch = (key, onProgress) => loaded[key] || (bytes[key] ||= get(files[key].model, onProgress).catch(e => { delete bytes[key]; throw e; }));
   function add(key, onProgress) {
     return loaded[key] ||= fetch(key, onProgress).then(build).then(g => {
-      delete bytes[key];
-      for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true);
+      delete bytes[key]; const fresh0 = [];
+      for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); for (const o of fresh0) o.ball = around0(o);
       for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); border(); shells(); wireUp(); settle(true); prepare();
     }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
   }
@@ -382,7 +387,8 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
   }
 
   // ---- clicking parts: a click is a press that doesn't travel. A finger is less steady and less exact than a mouse
-  const ray = new THREE.Raycaster(), at = new THREE.Vector2(); let down = null; const isTouch = e => e.pointerType === 'touch', slack = e => isTouch(e) ? 10 : 4;
+  const ray = new THREE.Raycaster(), sight = new THREE.Raycaster(), at = new THREE.Vector2(); sight.layers.enable(1); // it looks from other places, so it meets what is not drawn from here too
+  let down = null; const isTouch = e => e.pointerType === 'touch', slack = e => isTouch(e) ? 10 : 4;
   // fingers on the car. One turns it, but only once it has travelled too far for a tap. Two zoom at the place between them and move, and what is left of them doesn't turn
   const fingers = new Map(); let tap = null;
   function touch(e) { if (e.isPrimary) fingers.clear(); fingers.set(e.pointerId, e); controls.zoomSpeed = 1; controls.rotateSpeed = 0; if (fingers.size === 2) { const [a, b] = fingers.values(); aimAt((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); } }
@@ -427,11 +433,11 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     for (const d of [now, V([0, 1, .7]), V([.8, .8, .6]), V([-.8, .8, .6]), V([.4, .1, 1]), V([.3, -.8, .7]), V([-.6, -.7, .4]), V([1, .15, 0]), V([-1, .15, 0]), V([.3, .4, -1])]) {
       const dir = d.clone().normalize(), p = a.clone().addScaledVector(dir, r), block = new Map(); let seen = 0;
       for (const q of pts) {
-        const to = q.clone().sub(p), L = to.length(); ray.set(p, to.normalize()); ray.far = L - .06; let clear = true;
-        for (const h of ray.intersectObjects(list, false)) { const o = named(h.object), k = o && owner[o.name]; if (!o?.visible || k === id) continue; clear = false; if (k) block.set(k, (block.get(k) || 0) + 1); }
+        const to = q.clone().sub(p), L = to.length(); sight.set(p, to.normalize()); sight.far = L - .06; let clear = true;
+        for (const h of sight.intersectObjects(list, false)) { const o = named(h.object), k = o && owner[o.name]; if (!o?.visible || k === id) continue; clear = false; if (k) block.set(k, (block.get(k) || 0) + 1); }
         seen += clear;
       }
-      ray.far = Infinity; const score = seen / pts.length - block.size * .02 + (d === now ? .15 : 0);
+      sight.far = Infinity; const score = seen / pts.length - block.size * .02 + (d === now ? .15 : 0);
       if (!best || score > best.score) best = { score, p, a, side: seen / pts.length <= .6 };
     }
     return best;
@@ -442,7 +448,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     const cam = there(), list = solid(), p = new THREE.Vector3(), pts = samples(id), px = size[id] / (2 * middle[id].distanceTo(cam.position) * Math.tan(cam.fov * Math.PI / 360)) * canvas.clientHeight;
     const seen = pts.filter(q => {
       p.copy(q).project(cam); if (p.z > 1 || p.x < -.95 || p.x > free() || Math.abs(p.y) > .95) return false;
-      const to = q.clone().sub(cam.position), L = to.length(); ray.set(cam.position, to.normalize()); ray.far = L - .06; const hits = ray.intersectObjects(list, false); ray.far = Infinity;
+      const to = q.clone().sub(cam.position), L = to.length(); sight.set(cam.position, to.normalize()); sight.far = L - .06; const hits = sight.intersectObjects(list, false); sight.far = Infinity;
       return !hits.some(h => { const o = named(h.object); return o?.visible && owner[o.name] !== id; });
     });
     return px > 20 && seen.length >= pts.length * .3;
@@ -486,6 +492,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }

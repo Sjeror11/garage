@@ -24,4 +24,4 @@ export const sideName = s => ((s === 'passenger') === (car.driver === 'right') ?
 export const { colors } = data.circuits, { areas, first } = data.areas, { hood, together, isWiring } = data.groups, { bodyPanels } = data.sets;
 // paths of model files are written from the car's folder
 export const files = Object.fromEntries(Object.entries(data.areas.files).map(([k, f]) => [k, { ...f, model: shown.at + f.model }]));
-export const pathsFile = shown.at + 'model/paths.json';
+export const pathsFile = shown.at + 'model/paths.json', insideFile = shown.at + 'model/inside.json';
