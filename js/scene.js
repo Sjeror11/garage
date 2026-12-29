@@ -40,12 +40,23 @@ export async function build(buf) {
   const l = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // <img> based texture loading works everywhere, including Safari
   l.register(parser => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img-textures' }; });
-  const g = await l.parseAsync(buf, '');
+  const g = await l.parseAsync(buf, ''); await share(g.parser);
   g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; aoSpec(o.material); for (const t of [o.material.map, o.material.normalMap]) if (t) t.anisotropy = 8; } });
   return g.scene;
 }
+// the model files repeat the same pictures of rubber, plastic and cast metal. The car keeps one of each, for less memory on the graphics chip, and so that the materials match
+const pictures = new Map();
+async function share(parser) {
+  const { images = [], textures = [] } = parser.json;
+  for (const [t, at] of parser.associations) {
+    const from = t.isTexture && textures[at.textures], file = from && images[from.extensions?.EXT_texture_webp?.source ?? from.source]?.bufferView; if (file == null) continue;
+    const b = new Uint8Array(await parser.getDependency('bufferView', file)); let h = b.length; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
+    const key = [h, b.length, t.colorSpace, t.channel, t.wrapS, t.wrapT, t.magFilter, t.minFilter, ...t.repeat, ...t.offset, t.rotation].join(); if (!pictures.has(key)) pictures.set(key, t); t.userData.same = pictures.get(key);
+  }
+  for (const [m] of parser.associations) if (m.isMaterial) for (const k in m) if (m[k]?.userData?.same) m[k] = m[k].userData.same;
+}
 // vertex colour carries baked occlusion: let it dim reflections too
-function aoSpec(m){if(m.userData.ao)return;m.userData.ao=1;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+export function aoSpec(m){if(m.userData.ao)return;m.userData.ao=1;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
 #ifdef USE_COLOR
  float occ=vColor.r;reflectedLight.indirectSpecular*=smoothstep(0.,.75,occ);
 #endif`)}}

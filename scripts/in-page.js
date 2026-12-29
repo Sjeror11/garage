@@ -81,7 +81,7 @@ export function print(s) {
   const round = a => Array.from(a, x => Math.round(x * 100)).join(), out = [];
   for (const t of [0, 2.6]) {
     D.set(t); camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(narrow.projectionMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); out.push(round(camera.matrixWorld.elements));
-    for (const n in D.nodes) { const o = D.nodes[n]; if (o.visible) for (const m of o.meshes) if (m.visible && m.layers.mask === 1 && frustum.intersectsObject(m)) out.push([n, o.fade.to, !!m.userData.thin, !!m.userData.skin, shape(m.geometry), paint(m.userData.base), round(m.matrixWorld.elements)].join()); }
+    for (const n in D.nodes) { const o = D.nodes[n]; if (o.visible) for (const m of o.meshes) if (m.visible && m.layers.mask !== 2 && frustum.intersectsObject(m)) out.push([n, o.fade.to, !!m.userData.thin, !!m.userData.skin, shape(m.geometry), paint(m.userData.base), round(m.matrixWorld.elements)].join()); }
   }
   return hash(JSON.stringify([s.motion, s.measure, out.sort()]));
 }

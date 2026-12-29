@@ -4,6 +4,7 @@ import { MeshBVH, acceleratedRaycast } from '../lib/three-mesh-bvh.module.js';
 import * as F from './fade.js';
 import * as places from './places.js';
 import { unseen } from './unseen.js';
+import { joiner, JOINED } from './join.js';
 import { bodyPanels, hood, together, isWiring } from './car.js';
 
 const V = a => new THREE.Vector3(...a);
@@ -304,15 +305,21 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     for (const n in nodes) if (nodes[n].visible) nodes[n].meshes.forEach((m, i) => m.layers.set(hiding && inner.hides(n, i) || !m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0));
   }
 
+  // most of the car is drawn in a few large pieces, see join.js. They are made when no more files are on their way
+  const joined = joiner(renderer, scene, root, camera), alone = m => m.userData.wired && wide.value > 0; let taking = 0; joined.onBuilt = () => { dirty = 2; };
+  const takeIn = () => { clearTimeout(taking); taking = setTimeout(() => { taking = 0; if (!loading) joined.take(nodes); }, 400); }; takeIn();
+
   // ---- drawing: only when something moves
   let tick = 0; const lampOff = new THREE.Vector3();
-  function frame(now) { if (!running) return; requestAnimationFrame(frame); draw(now / 1000); }
+  // how often the browser lets a page draw, in seconds: the usual gap between turns in which nothing was drawn. iPhones hold some pages at half the rate
+  let turn0 = 0, gaps = [], drew = true; const beat = () => gaps.length < 5 ? 0 : [...gaps].sort((a, b) => a - b)[gaps.length >> 1] / 1000;
+  function frame(now) { if (!running) return; requestAnimationFrame(frame); if (!drew) gaps = [...gaps.slice(-8), now - turn0]; turn0 = now; const n = renderer.info.render.frame; draw(now / 1000); drew = renderer.info.render.frame !== n; }
   function draw(now, force) {
     if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
     controls.update(); if (force) { camera.updateMatrixWorld(); fading(now, true); }
     if (look && !fly && (force || now - swept > .1 || now < swept)) { camera.updateMatrixWorld(); sweep(camera, now); } fading(now, force);
     // on a device that can't keep up, the car is a little less sharp while it turns, and sharp again once it rests. `pace`: seconds from picture to picture while someone turns it and nothing is loading
-    if (turned) { if (moved && !fly && !loading && now > turnedAt) pace += (Math.min(.05, now - turnedAt) - pace) * (now - turnedAt < .5 ? .1 : 0); if (pace > .028) slow = true; turnedAt = now; } turned = false;
+    if (turned) { if (moved && !fly && !loading && now > turnedAt) pace += (Math.min(.05, now - turnedAt) - pace) * (now - turnedAt < .5 ? .1 : 0); if (pace > .028 && beat() && pace > beat() * 1.3) slow = true; turnedAt = now; } turned = false;
     const ratio = brisk && slow && !force && now >= turnedAt && now - turnedAt < .15 ? Math.min(1.5, sharp()) : sharp();
     if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); dirty ||= 1; }
     const lively = lit.length > 0 && !still; tick++;
@@ -332,7 +339,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     under.intensity = Math.max(2.6 * low, 2.4 * flat); if (low || flat) { under.position.copy(camera.position); under.position.y -= 3 * low; under.target.position.copy(controls.target); }
     glass.uniforms.mid.value = sel && !lone() ? Math.max(camera.position.distanceTo(sel.pivot), pre ? camera.position.distanceTo(pre.at) : 0) : 0;
     wide.value = trace && !iso ? 1.5 * 2 * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight : 0;
-    tiny(renderer.shadowMap.needsUpdate); renderer.render(scene, camera);
+    tiny(renderer.shadowMap.needsUpdate); joined.update(renderer.shadowMap.needsUpdate, alone); renderer.render(scene, camera);
     const id = sel?.id || step?.part || focus?.id; let out = null;
     if (pre) { const a = o1.copy(pre.at).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 }; }
     else if (id && of(id).some(o => o.visible)) { const a = (sel ? sel.spot.clone() : dim.visible && !step.label ? dim.position.clone().sub(shift) : step?.label ? W(step.label, step.part) : (parts[id].anchor ? W(parts[id].anchor, id) : middle[id].clone())).applyMatrix4(sel?.at || dim.visible && !step.label ? new THREE.Matrix4() : carry(id, t)).add(shift).project(camera); out = { x: (a.x + 1) / 2, y: (1 - a.y) / 2, seen: a.z < 1 && !sel?.lost && (sel || whole > .3) }; }
@@ -382,7 +389,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
       delete bytes[key]; const fresh0 = [];
       for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); fresh0.forEach(around0);
       for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); border(); shells(); wireUp(); settle(true); prepare();
-    }).finally(() => { loading--; }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
+    }).finally(() => { loading--; takeIn(); }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
   }
   let entered = null;
   // `only`: 'driver' or 'passenger' for a job that is done on one side at a time
@@ -394,7 +401,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   }
 
   // ---- clicking parts: a click is a press that doesn't travel. A finger is less steady and less exact than a mouse
-  const ray = new THREE.Raycaster(), sight = new THREE.Raycaster(), at = new THREE.Vector2(); sight.layers.enable(1); // it looks from other places, so it meets what is not drawn from here too
+  const ray = new THREE.Raycaster(), sight = new THREE.Raycaster(), at = new THREE.Vector2(); ray.layers.enable(JOINED); sight.layers.enable(JOINED); sight.layers.enable(1); // it looks from other places, so it meets what is not drawn from here too
   let down = null; const isTouch = e => e.pointerType === 'touch', slack = e => isTouch(e) ? 10 : 4;
   // fingers on the car. One turns it, but only once it has travelled too far for a tap. Two zoom at the place between them and move, and what is left of them doesn't turn
   const fingers = new Map(); let tap = null;
@@ -500,6 +507,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, home, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.look(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, home, brisk(on) { brisk = on; dirty = 3; }, joined, whole: () => !loading && !taking && !joined.busy(), join(on) { joined.on = on; dirty = 3; }, beat, holds: () => inner.look(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }

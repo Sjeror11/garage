@@ -5,7 +5,7 @@ const dir=process.argv[2].replace(/\/$/,''),N=900;
 const {g,end}=await start(300,200,false,{car:path.basename(dir)});await g.evaluate(()=>garage.debug.stop());await g.waitForFunction('garage.loaded()',{timeout:290000});await g.evaluate(()=>garage.debug.stop());
 await g.evaluate(async N=>{
  const {THREE}=await import('/js/scene.js'),{direction}=await import('/js/unseen.js'),d=garage.debug,r=d.renderer,S=2048;
- d.set(9);r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;let scene=Object.values(d.nodes)[0];while(scene.parent)scene=scene.parent;scene.updateMatrixWorld(true);scene.traverse(o=>o.layers.set(3));
+ d.join(false);d.set(9);r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;let scene=Object.values(d.nodes)[0];while(scene.parent)scene=scene.parent;scene.updateMatrixWorld(true);scene.traverse(o=>o.layers.set(3));
  const color=side=>new THREE.ShaderMaterial({side,uniforms:{id:{value:new THREE.Vector3}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 id;void main(){gl_FragColor=vec4(id,1.);}'}),sides=[0,1,2].map(color);
  // what is see-through covers nothing and is always drawn: null. What stands somewhere else than in its 3D file is left out
  const seen={},balls={},list=[],box=new THREE.Box3;
