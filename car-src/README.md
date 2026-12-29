@@ -105,7 +105,7 @@ Put in your car's numbers, then look at both pictures side by side and correct u
 
 **How to build one more part:** find its place and size in the scan (`scan.py look SCAN.glb OUT --at X,Y,Z --size S` draws a close-up) and its shape in photos and the manual. Build it in `build.py` from simple shapes with `m.add(name, points, faces, m.material(...))` or any `bpy` tool, look at a picture from close up (`m.picture(path, eye=..., look=...)`), and correct it. `m.at(x, y, z)` turns app coordinates into Blender's. If you or your user prefer to work in Blender itself, there is an official [MCP server](https://www.blender.org/lab/mcp-server/) that lets an agent use it.
 
-- Starting from a mesh that someone else made? Only if its license allows it, such as CC BY, and you can tell who really made it: free sites also have copies from games. Settle that before you build on it, and name it in `THIRD-PARTY.md`.
+- Starting from a mesh that someone else made? Only if its license allows it, such as CC BY, and you can tell who really made it: free sites also have copies from games. Settle that before you build on it, and name it in `THIRD-PARTY.md` and in `credits` in the car's `data/car.js`, which the app shows on its Cars page. Example: `cars/volvo-xc70-2004/data/car.js`.
 - Commit the scripts, so that others can change the parts. Blender files aren't taken: they are stored in Git LFS, and GitHub accepts none from forks. How 3D files are stored: `docs/3d-files.md`.
 - Every part that comes off, turns or is adjusted in a step is its own object with its own name, down to each group of bolts. What never comes off can be one object.
 - The number of bolts, nuts and clamps has to be right. A shape can be an estimate; then say so in your README.
