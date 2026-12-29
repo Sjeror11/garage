@@ -108,7 +108,7 @@ Put in your car's numbers, then look at both pictures side by side and correct u
 - Starting from a mesh that someone else made? Only if its license allows it, such as CC BY, and you can tell who really made it: free sites also have copies from games. Settle that before you build on it, and name it in `THIRD-PARTY.md` and in `credits` in the car's `data/car.js`, which the app shows on its Cars page. Example: `cars/volvo-xc70-2004/data/car.js`.
 - Commit the scripts, so that others can change the parts. Blender files aren't taken: they are stored in Git LFS, and GitHub accepts none from forks. How 3D files are stored: `docs/3d-files.md`.
 - Every part that comes off, turns or is adjusted in a step is its own object with its own name, down to each group of bolts. What never comes off can be one object.
-- The number of bolts, nuts and clamps has to be right. A shape can be an estimate; then say so in your README.
+- The number of bolts, nuts and clamps has to be right. The manual doesn't show it? Look in a [parts catalog](#7-add-repair-jobs). A shape can be an estimate; then say so in your README.
 - Nothing floats and nothing ends in the air: a hose reaches both of its fittings.
 - Left and right the same? Model the left one, and add the right one as a mirrored copy with `_r` at the end of its name.
 - Export only your parts, never the scan, as GLB with "+Y up", then:
@@ -142,6 +142,7 @@ Look up the job in the manual for your exact car. Take the facts and write them 
 | The same site, for a car from elsewhere | Many were sold in North America too, with another engine or on the same platform. Body, brakes and suspension often match, the engine often doesn't. Take only what is the same part, and mark it `'check'` |
 | The car maker's own repair site | The right source for cars not sold there, usually with a paid subscription, such as erWin for Volkswagen, Audi, Škoda and SEAT. In the EU car makers have to give independent repairers access |
 | A printed workshop manual, or the owner's manual | Haynes and others. The owner's manual has fluids, amounts, tire sizes and often the lift points |
+| A catalog of the car maker's own parts, such as [PartSouq](https://partsouq.com/) | Exploded drawings to check bolt counts, bracket shapes and part numbers, best looked up by VIN. The drawings are copyrighted: keep them on your computer, like your scan, and never put them in this repo |
 
 Nothing found for a value? Leave the job out for now, or write `No value given` as below. Forums can point you to a value, but they aren't a source for one.
 
