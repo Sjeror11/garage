@@ -173,12 +173,13 @@ export default {
         view: { from: [3.5, 14, 2], at: [1.3, 9.5, -3.1] },
         seeThrough: ['hood'],
         area: 'bay',
-        do: 'At the firewall wiper motor module connector, probe pin C (yellow wire) to battery negative with key in RUN.',
+        do: 'With the key in RUN, probe pin C (yellow wire) of the wiper module.',
+        stuck: ['The connector is at the firewall. Clip the test light to battery negative.'],
         tools: ['testLight', 'key', 'flashlight'],
-        ask: 'Does pin C (YEL) light the test light?',
+        ask: 'Does the test light come on?',
         answers: [
-          ['Yes — 12 V reaches the wiper module', 'moduleGround'],
-          ['No — open yellow wire from Fuse 17', 'openYellow'],
+          ['Yes, the module gets 12 V', 'moduleGround'],
+          ['No, the yellow wire is open', 'openYellow'],
         ],
       },
       moduleGround: {
@@ -186,7 +187,8 @@ export default {
         view: { from: [-5, 14, 2], at: [-2, 7.5, -3.2] },
         seeThrough: ['hood', 'oilFillCap', 'valveCover'],
         area: 'bay',
-        do: 'Clip the test light to +12 V and probe wiper module pin B (black ground wire) to test its ground path to G117 on the rear of the right cylinder head.',
+        do: 'Clip the test light to +12 V and probe pin B (black wire) of the wiper motor module.',
+        stuck: ['The black wire goes to ground G117, on the rear of the right cylinder head.'],
         tools: ['testLight', 'flashlight'],
         ask: 'Does the test light glow brightly on pin B?',
         answers: [
