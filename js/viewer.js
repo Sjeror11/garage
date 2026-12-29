@@ -13,16 +13,16 @@ const LOOP = 5.4, panels = new Set(bodyPanels); // sheet metal: a tap or a look 
 
 export async function createViewer(canvas, { paths, parts, areas, files, onFrame, onMoved, onPick, onHover, onPeel, absent = () => false, resting = () => ({}) }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const sharp = () => Math.min(devicePixelRatio, 2); renderer.setPixelRatio(sharp());
   const scene = setup(renderer); scene.background = null;
   const camera = new THREE.PerspectiveCamera(32, 1, .05, 160);
   camera.position.set(0, 9, 12);
   const controls = new OrbitControls(camera, canvas);
   Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: .25, maxDistance: 80, zoomToCursor: true }); controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   controls.target.set(0, -1, 0);
-  let fly = null, dirty = 3, moved = false, roamed = false, look = true, stale = true;
+  let fly = null, turned = false, turnedAt = -9, dirty = 3, moved = false, roamed = false, look = true, stale = true;
   controls.addEventListener('start', () => { fly = null; moved = true; if (sel) sel.back = null; if (pre) { pre.back = null; pre.free = true; } });
-  controls.addEventListener('change', () => { dirty = 2; look = true; if (moved) { roamed = true; onMoved?.(); } });
+  controls.addEventListener('change', () => { dirty = 2; look = turned = true; if (moved) { roamed = true; onMoved?.(); } });
   // turning goes around the selected part, wherever it is on screen: OrbitControls turns around its target, the rest of the arc is added here
   const spin = controls.update.bind(controls), o0 = new THREE.Vector3(), o1 = new THREE.Vector3(), a0 = new THREE.Vector3(), arc = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), eul = new THREE.Euler();
   const facing = (o, q) => q.setFromEuler(eul.set(Math.acos(Math.min(1, Math.max(-1, o.y / o.length()))) - Math.PI / 2, Math.atan2(o.x, o.z), 0, 'YXZ'));
@@ -303,6 +303,9 @@ export async function createViewer(canvas, { paths, parts, areas, files, onFrame
     if (fly) { const k = ease(span(now, fly.t, fly.t + (still ? .001 : fly.d))); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k); dirty = 2; if (k >= 1) { fly = null; look = true; } }
     controls.update(); if (force) { camera.updateMatrixWorld(); fading(now, true); }
     if (look && !fly && (force || now - swept > .1 || now < swept)) { camera.updateMatrixWorld(); sweep(camera, now); } fading(now, force);
+    // a little less sharp while the view moves, so it keeps up on a slow computer, and sharp again once it rests
+    if (turned) turnedAt = now; turned = false; const ratio = !force && now >= turnedAt && now - turnedAt < .15 ? Math.min(1.5, sharp()) : sharp();
+    if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); dirty ||= 1; }
     const lively = lit.length > 0 && !still; tick++;
     if (!dirty && !lively && !force) return; if (dirty) dirty--;
     const t = still ? 3 : Math.max(0, now - t0) % LOOP, shift = sel ? new THREE.Vector3() : animate(t), pulse = .32 + .2 * Math.sin(now * 4.2);
