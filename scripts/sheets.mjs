@@ -14,7 +14,7 @@ const prints = async ({ g }) => { const n = await g.evaluate('allSteps.length'),
 const WORDS = new Set(['do', 'specs', 'stuck', 'tools', 'name', 'number', 'ask', 'safety', 'supplies', 'related']), bare = x => JSON.stringify(x, (k, v) => WORDS.has(k) ? undefined : k === 'answers' ? v.map(a => a[1]) : typeof v === 'function' ? String(v) : v);
 async function changed(car, base) {
   if (code || sh('git', 'diff', '--name-only', base, '--', `cars/${car}/model`)) return null;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sheets-')); execFileSync('sh', ['-c', `git archive ${base} $(git ls-tree -r --name-only ${base} cars | grep /data/) | tar -x -C ${tmp}`], { cwd: dir });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sheets-')); execFileSync('sh', ['-c', `git archive ${base} $(git ls-tree -r --name-only ${base} cars | grep "[.]js$") | tar -x -C ${tmp}`], { cwd: dir });
   const [now, was] = await Promise.all([dir, tmp].map(async top => { const get = f => import(`${top}/cars/${car}/data/${f}.js`), all = {}; for (const f of ['parts', 'fitted', 'areas', 'groups', 'sets', 'car']) all[f] = bare({ ...await get(f) });
     const [J, C, R] = (await Promise.all(['jobs', 'checks', 'procedures'].map(get))).map(m => m.default), jobs = {};
     for (const j in J) { const own = JSON.stringify([J[j], C[j]]); jobs[j] = bare([J[j], C[j], Object.keys(R).filter(r => own.includes(`"${r}"`)).map(r => R[r])]); } return { all: JSON.stringify(all), jobs }; }));
