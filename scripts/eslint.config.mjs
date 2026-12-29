@@ -10,5 +10,5 @@ export default [
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: { ...js.configs.recommended.rules, 'no-empty': 'off', 'no-useless-assignment': 'off', 'no-irregular-whitespace': 'off', 'no-useless-escape': 'off', 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] } },
   { files: ['js/**'], languageOptions: { globals: { ...globals.browser } } },
-  { files: ['scripts/**'], languageOptions: { globals: { ...globals.node, ...globals.browser, garage: 'readonly', openPages: 'readonly', fakeGet: 'readonly', fakeSet: 'readonly' } } },   // code inside g.evaluate() runs in the page
+  { files: ['scripts/**'], languageOptions: { globals: { ...globals.node, ...globals.browser, garage: 'readonly', openPages: 'readonly', inPage: 'readonly', allSteps: 'readonly', fakeGet: 'readonly', fakeSet: 'readonly' } } },   // code inside g.evaluate() runs in the page
 ];

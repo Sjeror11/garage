@@ -61,7 +61,7 @@ Then ask a thread that didn't write it to read it, and give it the number.
 
 ## 6. Read and approve one (never your own)
 
-Read the change and try it out. Only real problems hold it up; tell the author's thread about those. When it is fine:
+Read the change. Look at the pictures of the steps it changes: `APP=$PWD node scripts/sheets.mjs /tmp/sheets` makes them, 12 on a sheet, or none for a text. This is the only look: the author and the publishing thread don't repeat it. Only real problems hold it up; tell the author's thread about those. When it is fine:
 
     ./update.py approve 7 1a2b3c4 --read-by "Title of your thread"
 

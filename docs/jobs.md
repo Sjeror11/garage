@@ -59,7 +59,7 @@ A procedure is a block of steps with a `name`. It can have `safety` (keys of `sa
 | `view`, `seeThrough`, `label` | Camera `{ from, at }`, parts to see through, place of the label |
 | `area`, `side` | Only if they differ from the part's. `side: 'both'` for what exists once |
 | `measure` | `{ from, to }` draws a measuring line |
-| `motion` | How it moves: `pull` and `fit` with `out: [first, then]`, `turn` with `deg`, `swing` with `pivot`, `axis`, `deg`, `slide` along a hose |
+| `motion` | How it moves: `pull` and `fit` with `out: [first, then]`: a short move off the mount, then one on which the part fades out, `turn` with `deg`, `swing` with `pivot`, `axis`, `deg`, `slide` along a hose |
 | `pose` | `{ parts, pivot, axis, deg, move }` holds parts in another position until a later step poses them again. Measured from home, so `deg: 0` puts them back |
 
 **Tools.** Name everything the step needs: extension, helper, flashlight, jack. A `?` after the id, as in `'socket14?'`, means the size isn't confirmed on a real car. Manuals rarely give socket sizes, so most have one. The app makes the list for the job from its steps.
@@ -101,6 +101,8 @@ Model the left part. The right one is the same mesh, mirrored, with `_r` after t
 
 ## Look at it
 
-`steps-once.mjs` takes a picture of every step, and this lists the steps whose part is hidden, too small or out of the picture:
+This lists the steps whose part is hidden, too small or out of the picture, and those where a part fills the picture or flies through the camera as it moves. It needs no pictures:
 
     APP=$PWD node scripts/see.mjs --job JOB
+
+Fix what it lists. The pictures are for the reviewer: `node scripts/sheets.mjs FOLDER` puts the steps that look different from main on sheets of 12, with these notes in red.

@@ -3,4 +3,4 @@
 export const hood = { file: 'base', parts: ['hood'], pose: { pivot: [0, 13.1, -4.65], axis: [1, 0, 0], deg: -50 }, part: 'hood' };
 // if one of these is in the way of a job on something else, all of them go see-through
 export const together = [];
-export { isWiring } from '../../mx5-mazdaspeed-2005/data/groups.js';
+export { isWiring } from '../../shared/wiring.js';

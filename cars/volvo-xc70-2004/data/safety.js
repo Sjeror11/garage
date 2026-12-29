@@ -1,2 +1,6 @@
-// Safety notes that procedures name in `safety`. The ones in data/safety.js may be true for another car too: copy the text after checking that.
-export default {};
+// Safety notes that procedures name in `safety`. Those that are true for any car come from cars/shared/safety.js.
+import known from '../../shared/safety.js';
+
+export default {
+  ...known,
+};
