@@ -4,7 +4,7 @@ import fs from 'fs';import path from 'path';import {start} from './serve.mjs';im
 const dir=process.argv[2].replace(/\/$/,''),N=900,PAGES=2;
 // one page's share: every direction from `from` to `to`, of the closed car or of the one without its body
 async function look(bare,from,to){
-const {g,end}=await start(300,200,false,{car:path.basename(dir)});await g.evaluate(()=>garage.debug.stop());await g.waitForFunction('garage.loaded()',{timeout:290000});await g.evaluate(()=>garage.debug.stop());
+const {g,end}=await start(300,200,false,{car:path.basename(dir)});await g.evaluate(()=>garage.debug.stop());await g.waitForFunction('garage.loaded()&&garage.debug.whole()',{timeout:290000,polling:500});await g.evaluate(()=>garage.debug.stop()); // `whole`: no mesh gives its buffers away in the middle of it
 if(bare&&!await g.evaluate(()=>garage.hasBody()&&(garage.stripBody(true),true))){await end();return null}
 await g.evaluate(async N=>{
  const {THREE}=await import('/js/scene.js'),{direction}=await import('/js/unseen.js'),d=garage.debug,r=d.renderer,S=2048;
@@ -18,7 +18,7 @@ await g.evaluate(async N=>{
   seen[n]=o.meshes.map(m=>{const t=[m.material].flat();if(!m.visible||t.some(t=>t.transparent||t.alphaTest||t.alphaMap))return null;const bits=new Uint8Array(Math.ceil(N/8)),k=list.push(bits),id=new THREE.Vector3(k%256,k>>8,0).divideScalar(255);
    m.layers.set(0);box.expandByObject(m);m.material=sides[t[0].side];m.onBeforeRender=()=>{m.material.uniforms.id.value.copy(id);m.material.uniformsNeedUpdate=true};return bits})}
  const c=box.getCenter(new THREE.Vector3),R=box.getSize(new THREE.Vector3).length()/2,cam=new THREE.OrthographicCamera(-R,R,R,-R,.1,4*R),rt=new THREE.WebGLRenderTarget(S,S),seenIds=new Uint32Array(S*S),bytes=new Uint8Array(seenIds.buffer);r.setClearColor(0,0);
- window.lookFrom=i=>{const v=direction(i,N),top=Math.abs(v[1])>.9;cam.position.set(...v).multiplyScalar(2*R).add(c);cam.up.set(0,top?0:1,top?1:0);cam.lookAt(c);r.setRenderTarget(rt);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,bytes);r.setRenderTarget(null);let last=0;for(const p of seenIds)if(p!==last){last=p;const k=p&0xffff;if(k)list[k-1][i>>3]|=1<<(i&7)}};
+ window.lookFrom=i=>{const v=direction(i,N),top=Math.abs(v[1])>.9;cam.position.set(...v).multiplyScalar(2*R).add(c);cam.up.set(0,top?0:1,top?1:0);cam.lookAt(c);r.setRenderTarget(rt);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,bytes);r.setRenderTarget(null);const e=r.getContext().getError();if(e)throw new Error('the graphics chip reports error '+e+', parts may be missing in the record');let last=0;for(const p of seenIds)if(p!==last){last=p;const k=p&0xffff;if(k)list[k-1][i>>3]|=1<<(i&7)}};
  window.wrapUp=()=>({box:[...box.min.toArray().map(v=>Math.floor(v*10)/10),...box.max.toArray().map(v=>Math.ceil(v*10)/10)],seen:Object.fromEntries(Object.entries(seen).map(([n,l])=>[n,[balls[n],...l.map(b=>!b?'*':btoa(String.fromCharCode(...b)))].join(' ')])),left:Object.keys(d.nodes).filter(n=>d.nodes[n].visible&&!seen[n])});
 },N);
 const t=Date.now();for(let i=from;i<to;i++){await g.evaluate(i=>window.lookFrom(i),i);if(i%50===49)console.log(`${bare?'without its body':'closed'}: ${i+1-from} of ${to-from} directions, ${Math.round((Date.now()-t)/1000)} s`)}
