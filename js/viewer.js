@@ -294,14 +294,14 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
 
   const carry = (id, t) => { const p = !sel && [step?.pose || []].flat().find(p => p.parts.includes(id)); return p ? stance(p, id, ease(span(t, .6, 2.6)), held[id]) : held[id] ? stance(held[id], id) : new THREE.Matrix4(); };
 
-  // the ball around an object where it stands on the car: x, y, z and radius
-  const around0 = o => { const b = new THREE.Box3(), s = new THREE.Sphere(), all = o.meshes.map(m => m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld)); for (const a of all) b.union(a.getBoundingBox(new THREE.Box3())); b.getCenter(s.center); for (const a of all) s.radius = Math.max(s.radius, a.radius + a.center.distanceTo(s.center)); return { x: s.center.x, y: s.center.y, z: s.center.z, r: s.radius }; };
-  // what would be smaller than about 2 pixels is not drawn, nor what the closed body hides. For new shadows everything counts (`whole`), because light comes from elsewhere
+  // the balls around the meshes of an object, where it stands on the car: x, y, z and radius
+  const around0 = o => { o.balls = o.meshes.map(m => { const { center: c, radius: r } = m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld); return { x: c.x, y: c.y, z: c.z, r }; }); };
+  // what would be smaller than about 2 pixels is not drawn, nor what the car hides behind its own parts. For new shadows everything counts (`whole`), because light comes from elsewhere
   const ball = new THREE.Vector3(); let brisk = true;
   function tiny(whole) {
-    const hiding = brisk && !whole && inner.holds(camera.position);
+    const hiding = brisk && !whole && inner.look(camera.position);
     const k = canvas.clientHeight / Math.tan(camera.fov * Math.PI / 360) / 2;
-    for (const n in nodes) if (nodes[n].visible) if (hiding && inner.hides(n, camera.position)) for (const m of nodes[n].meshes) m.layers.set(1); else for (const m of nodes[n].meshes) m.layers.set(!m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0);
+    for (const n in nodes) if (nodes[n].visible) nodes[n].meshes.forEach((m, i) => m.layers.set(hiding && inner.hides(n, i) || !m.userData.skin && m.userData.r * k < ball.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(camera.position) ? 1 : 0));
   }
 
   // ---- drawing: only when something moves
@@ -380,7 +380,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     if (!loaded[key]) loading++;
     return loaded[key] ||= fetch(key, onProgress).then(build).then(g => {
       delete bytes[key]; const fresh0 = [];
-      for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); for (const o of fresh0) o.ball = around0(o);
+      for (const o of [...g.children]) if (o.name) { root.add(o); adopt(o); fresh0.push(o); if (o.name.endsWith('_r') && owner[pair(o.name)]) owner[o.name] ||= owner[pair(o.name)]; } root.updateMatrixWorld(true); fresh0.forEach(around0);
       for (const id in parts) if ((parts[id].file || 'base') === key) { locate(id); measure(id); } holdAll(); border(); shells(); wireUp(); settle(true); prepare();
     }).finally(() => { loading--; }).catch(e => { delete loaded[key]; delete bytes[key]; throw e; });
   }
@@ -500,6 +500,6 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
     hold() { moved = true; }, // no more fitting the car into the picture while the rest of it loads
     largest, inSight,
     recentre() { if (last) go(last); },
-    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.holds(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
+    debug: { of, draw, animate, pick, sweep, at: hitNode, cloudsOf, solid, faint, auto, veil, state: () => ({ whole, pre, sel, fly, body, lit, plain, moving: moving.size }), ray, middle, size, camera, controls, renderer, nodes, home, brisk(on) { brisk = on; dirty = 3; }, holds: () => inner.look(camera.position), slow: () => slow, stop() { running = false; }, start() { running = true; requestAnimationFrame(frame); }, set(t) { if (fly) { camera.position.copy(fly.p1); controls.target.copy(fly.a1); fly = null; } t0 = 1000 - t; draw(1000, true); } },
   };
 }
