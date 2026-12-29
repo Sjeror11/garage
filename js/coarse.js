@@ -21,3 +21,12 @@ export function coarser({ pos, nor, col, uv, ix }, bits) {
   for (let j = 0; j < ix.length; j += 3) { const a = ix[j], b = ix[j + 1], c = ix[j + 2]; if (cell[a] === cell[b] || cell[b] === cell[c] || cell[a] === cell[c]) continue; to[k++] = corner[a]; to[k++] = corner[b]; to[k++] = corner[c]; }
   out.ix = to.slice(0, k); return out;
 }
+// how much surface it has. Thin fins and raised letters fall flat between two cells: a copy that has lost some of it can't stand in for the mesh
+export function surface({ pos, ix }) {
+  let sum = 0;
+  for (let j = 0; j < ix.length; j += 3) {
+    const a = ix[j] * 4, b = ix[j + 1] * 4, c = ix[j + 2] * 4, x = pos[b] - pos[a], y = pos[b + 1] - pos[a + 1], z = pos[b + 2] - pos[a + 2], u = pos[c] - pos[a], v = pos[c + 1] - pos[a + 1], w = pos[c + 2] - pos[a + 2];
+    sum += Math.hypot(y * w - z * v, z * u - x * w, x * v - y * u);
+  }
+  return sum;
+}

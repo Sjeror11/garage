@@ -306,7 +306,7 @@ export async function createViewer(canvas, { paths, parts, areas, files, inside,
   }
 
   // most of the car is drawn in a few large pieces, see join.js. They are made when no more files are on their way
-  const joined = joiner(renderer, scene, root, camera), alone = m => m.userData.wired && wide.value > 0; let taking = 0; joined.onBuilt = () => { dirty = 2; };
+  const joined = joiner(renderer, scene, root, camera), alone = m => m.userData.wired && wide.value > 0; let taking = 0; joined.onBuilt = () => { dirty = 2; }; canvas.addEventListener('webglcontextrestored', () => { dirty = 3; });
   const takeIn = () => { clearTimeout(taking); taking = setTimeout(() => { taking = 0; if (!loading) joined.take(nodes); }, 400); }; takeIn();
 
   // ---- drawing: only when something moves

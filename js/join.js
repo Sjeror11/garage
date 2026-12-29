@@ -3,7 +3,7 @@
 // Only a mesh that wears its own material (`base`) is drawn from here. Lit, faint and see-through ones draw themselves, as every mesh does until it is taken in.
 // Taps, boxes and clouds always use the mesh itself. It stays in the scene, on layer JOINED
 import { THREE, aoSpec } from './scene.js';
-import { coarser } from './coarse.js';
+import { coarser, surface } from './coarse.js';
 
 export const JOINED = 2;
 const WIDE = 256, ROW = 6, SIZE = 3e5; // meshes per line of the table, texels per mesh, and vertices per buffer, so that filling one takes no longer than a picture
@@ -66,7 +66,7 @@ export function joiner(renderer, scene, root, camera) {
       if (matrixWorld.determinant() < 0) for (let j = 0; j < ix.length; j += 3) { ix[j + 1] = src[j + 2]; ix[j + 2] = src[j + 1]; } // a mirrored mesh turns its triangles inside out
       let shape = { pos, nor: raw(a.normal), col, uv, ix }; e.levels = [{ cell: 0, from: 0, count: 0 }]; shapes.push({ level: e.levels[0], at: 0, shape });
       // coarser ones for when it is small on the screen
-      if (ix.length > 900) for (let bits = 8; bits < 12; bits++) { const less = coarser(shape, bits); if (less.ix.length > shape.ix.length * .7) continue; shape = less; const level = { cell: 1 << bits, from: 0, count: 0 }; shapes.push({ level, at: e.levels.push(level) - 1, shape }); }
+      if (ix.length > 900) for (let bits = 8, full = surface(shape); bits < 12; bits++) { const less = coarser(shape, bits); if (less.ix.length > shape.ix.length * .7) continue; if (surface(less) < full * .95) break; shape = less; const level = { cell: 1 << bits, from: 0, count: 0 }; shapes.push({ level, at: e.levels.push(level) - 1, shape }); }
     }
     // meshes of the same level lie side by side, so that their ranges touch
     shapes.sort((a, b) => a.at - b.at); let nv = 0, ni = 0; for (const { shape } of shapes) { nv += shape.pos.length / 4; ni += shape.ix.length; }
