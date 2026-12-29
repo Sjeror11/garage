@@ -99,15 +99,13 @@ Left- or right-hand drive, both work. A scan can show your plate or your street,
 
 Brakes due, a dead battery, a light that's out? You'll look up how to do it anyway, so let your agent turn it into a guide that the next owner can follow too. Paste this into it:
 
-> I want to add a repair job for my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and docs/jobs.md in that repo. Ask me which car I have and what it needs next, then check that nobody has added that job yet. If my car isn't in the garage, start with car-src/README.md and help me add it first. Do the computer work yourself: find the service manual, model the parts that are missing, write the steps and run the checks. Take every torque from a source you can name, and mark what isn't confirmed. Show me the job in the app, and once I like it, open the pull request from my fork.
+> I want to add a repair job for my car to https://github.com/iprotsiuk/garage. Read AGENTS.md and docs/jobs.md in that repo. Ask me which car I have and what it needs next, then check that nobody has added that job yet. If my car isn't in the garage, start with car-src/README.md and help me add it first. Do the computer work yourself: find the service manual, model the parts that are missing, write the steps and run the checks. Take every torque from a source you can name. Show me the job in the app, and once I like it, open the pull request from my fork.
 
 Done the job on your car already? Tell your agent what was different from the manual. That's what helps the next person most.
 
-## Before you trust it with your car
+## Where the data comes from
 
-The Miata's model was built with AI (Claude, and Codex for the engine and gearbox) from the service manual and photos, then corrected with LiDAR scans of the real car. Some shapes and positions are still estimates, and the jobs haven't been tried on a real car with this guide yet. Anything we know is unconfirmed says "Check on car". What the other cars are built from is in their folder in [car-src/](car-src/).
-
-Compare torques and safety steps with the service manual for your car. If you find a mistake, [open an issue](https://github.com/iprotsiuk/garage/issues/new/choose). That alone is a real help.
+Torques, fluids and the order of work come from service manuals. The 3D models are built from scans and photos of real cars, and each car's sources are in its folder in [car-src/](car-src/). Something doesn't match your car? [Tell us](https://github.com/iprotsiuk/garage/issues/new/choose) or send the fix, and the next owner has it easier.
 
 ## Run it yourself
 
@@ -123,7 +121,7 @@ The second command downloads about 90 MB of 3D files from this repo's [release](
 
 ## Help out
 
-You don't have to be a programmer or a mechanic. Give a [scan of your car](#add-your-car), fix a wrong value or a confusing step, or say what you saw on a real car where the app says "Check on car".
+You don't have to be a programmer or a mechanic. Give a [scan of your car](#add-your-car), fix a wrong value or a confusing step, or tell us what you found on your own car where the app shows a small *.
 
 Fork the repo, change one thing and open a pull request. GitHub checks it, and our agents read it and merge it when it's right.
 

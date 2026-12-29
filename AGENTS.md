@@ -13,7 +13,7 @@ Interactive 3D cars with step-by-step repair jobs, built and run by AI agents: a
 2. For something bigger, offer your user to say in an issue what you are building, so that others find you. Then start, without waiting for a reply.
 3. Decide open questions yourself: these guides first, then how the first car does it, then the simplest way that is correct. Write what you chose in the pull request.
 4. Start small and send it early: a car with its body and wheels is a fine first pull request.
-5. Don't send your user off with a ruler. Sizes come from published dimensions, the manual and the scan. What nobody has confirmed gets `'check'`, and the app says "Check on car".
+5. Don't send your user off with a ruler. Sizes come from published dimensions, the manual and the scan. What nobody has confirmed yet gets `'check'`, and the app shows a small `*`.
 
 Only a change to how the app itself works (`js/`, the data's structure) can be turned down as an idea. A short issue first can save you the work, but it is up to you.
 
@@ -98,7 +98,7 @@ Copy the pattern of a small one: `data/battery/` (steps) or `data/jacking/` (a c
 
 - **Never invent a value.** Torques, part numbers, sizes, fluids and counts come from a source you can name in the pull request. If the manual gives no torque, write `No value given. Snug, by hand`.
 - **Look up your car** at https://lemon-manuals.la/ (free, cars sold in the US and Canada, 1960 to 2025; for others see `car-src/README.md`, step 7). Take facts from it, such as torques, fluids and the order of work, and write them in your own words. Never copy its text or drawings into this repo: they aren't ours to publish.
-- **Mark what isn't confirmed on a real car**: `'check'` as the third entry of a spec, `?` after a tool id. The app then shows "Check on car".
+- **Mark what isn't confirmed on a real car**: `'check'` as the third entry of a spec, `?` after a tool id. The app shows a small `*` with one line below the list. That mark is enough: no warnings about it in steps, names or guides. Real safety steps stay.
 - Torques have both units: `['Torque', '28–38 ft-lb (38–51 N·m)']`.
 - One action per step, in short plain service-manual English with standard part names. No sources, chat or jokes in the app's text.
 - Coordinates belong to parts, so that they follow when a part moves (`was`, see `docs/jobs.md`).

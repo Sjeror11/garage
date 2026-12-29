@@ -163,7 +163,8 @@ const union = (list, key) => [...new Set(list.flatMap(p => procedures[p][key] ||
 
 // ---- pieces of a sheet
 const day = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const check = () => el('span', { className: 'check', textContent: 'Check on car' });
+// not confirmed on a real car yet. app.css writes what the * means below the list
+const check = () => el('span', { className: 'check', textContent: '*' });
 // Numbers keep their unit on the same line. `tools` of a step: 'socket14?' is the 14 mm socket, size not confirmed. An empty list means by hand
 // a range, a number with its unit and a unit with a hyphen stay on one line
 const whole = text => text.replace(/–(?=\d)/g, '–\u2060').replace(/ (?=(ft-lb|in-lb|N·m))/g, '\u00a0').replace(/(ft|in)-lb/g, '$1\u2060-\u2060lb');

@@ -16,7 +16,7 @@ Wherever a field takes `'driver'` or `'passenger'`, `'driver'` means the car's l
 | `nodes` | Its objects in the 3D file. A hidden helper has `hidden: true` |
 | `file` | Key in `areas.js`. Left out: `base`, which always loads |
 | `area` | Only if it differs from the area of its file |
-| `specs` | `[label, value]`, or `[label, value, 'check']` for what isn't confirmed on a real car |
+| `specs` | `[label, value]`, or `[label, value, 'check']` for what isn't confirmed on a real car yet. The app shows a small `*` |
 | `manual` | Pages of the car's manual on lemon-manuals.la that its torque or number comes from, `[6219, 5072]`. Also on a step whose torque belongs to no part. For readers of the data: the app doesn't show it |
 | `axis` | Points out of the head of what gets turned. Needed for `motion: { kind: 'turn' }` |
 | `head` | `{ at, size }`: the visible end of a long bolt, for its arrow |
