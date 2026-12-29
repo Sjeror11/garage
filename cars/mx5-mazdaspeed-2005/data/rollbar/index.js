@@ -226,7 +226,7 @@ const procedures = {
     name: 'Check that the soft top clears the bar', safety: ['topFingers'],
     steps: [
       { part: 'softTop', do: 'Raise the top slowly. Have the helper watch the hinges as they pass the bar.', tools: ['helper'], specs: [['Must not', 'Touch the bar anywhere']], view: see.top, fits: soft, stuck: ['Stop at once if something rubs.'] },
-      { part: 'softTop', do: 'If a hinge rubs, loosen the 3 bolts behind that door jamb, pull the frame rearward and tighten them.', tools: ['socket12', 'ratchet', 'helper'], specs: [['Torque', 'No value given. Tight, by hand', check]], view: see.top, stuck: ['Nothing rubs? Skip this step.', 'Lift the top a little while you pull. Mark the old place of the frame first.', 'Then raise and lower the top once more.'] },
+      { part: 'softTop', do: 'If a hinge rubs, loosen the 3 bolts behind that door jamb, pull the frame rearward and tighten them.', tools: ['socket12', 'ratchet', 'torqueFt', 'helper'], manual: [3196], specs: [['Torque', '14–18 ft-lb (19–25 N·m)']], view: see.top, stuck: ['Nothing rubs? Skip this step.', 'Lift the top a little while you pull. Mark the old place of the frame first.', 'Then raise and lower the top once more.'] },
       { part: 'softTop', do: 'Lower the top again.', tools: hand, specs: [['Watch', 'The hinges on the way down too']], view: see.top, removes: soft, stuck: ['Keep the blanket over the rear window.'] },
     ],
   },

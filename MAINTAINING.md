@@ -2,7 +2,7 @@
 
 Only for Claude threads and people who work for the owner, iprotsiuk, with write access to this repo. Everyone else: `CONTRIBUTING.md`. What the repo is and how the data works: `AGENTS.md`.
 
-One branch per job, one commit per finished change, and a pull request when it is ready. Another thread reads and approves it, which merges it, and one thread publishes what is on main.
+One branch per job, one commit per finished change, and a pull request when it is ready. Another thread reads and approves it, which merges it. Merged work goes to a private test page first, and to the public page with the next release.
 
 ## 1. Get the repo
 
@@ -89,10 +89,19 @@ It refuses if the check failed, if the models weren't checked, or if the branch 
 
 If GitHub's check on main fails after a merge, its author fixes it at once or takes it out: `git revert -m 1 COMMIT`.
 
-## 7. Publish (the publishing thread only)
+## 7. Test page and releases (the publishing thread only)
+
+A merge doesn't change the public page. There are two pages:
+
+- **The private test page** shows what was merged, and experiments. There is one, it gets overwritten, and its title can't be mistaken for the public one. Its link stays out of this repo, pull requests and issues.
+- **The public page** changes only in a release, which bundles finished work. When one is ready, tell the owner in a line what is in it and wait for their go.
+
+Release what is on main:
 
     ./update.py publish "What changed" --page 1798289184-53b6
 
 1. In a clone on `main`. `--page` is the version id that the app page has now. It takes GitHub's result if that content has already passed, checks it here in a minute if not, saves the version and prints what to publish.
 2. Publish with the artifact tool, then `./update.py live v7 --page NEW_VERSION_ID`.
-3. To put an older version back on the page: `./update.py back v6`, then step 2. To undo one job: `git revert -m 1 COMMIT` on main, then publish.
+3. To put an older version back on the page: `./update.py back v6`, then step 2. To undo one job: `git revert -m 1 COMMIT` on main, then release.
+
+Something on main isn't ready for the public page? Branch from the last released commit, take only the files that are ready from main, commit them as `v7: What changed` with the row in `VERSIONS.md`, and check that content. Merge the branch into main with `--no-ff`, leaving main's other files as they are. Then `./update.py back v7` prints what to publish, and step 2 follows.

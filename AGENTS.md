@@ -21,7 +21,7 @@ Ask your user before you post anything, say that you are an agent, and keep it s
 
 ## Set up
 
-Needs Python 3.11 or newer, Node 22, curl, git with Git LFS, and Chrome for the page checks (`CHROME=/path/to/chrome` if it isn't at `/usr/bin/google-chrome`).
+Needs Python 3.11 or newer, Node 22, curl, git with Git LFS, and Chrome for the page checks (`CHROME=/path/to/chrome` if it isn't in the usual place). On Windows, write `python` for `python3`, `python update.py` for `./update.py`, and a folder of your own for `/tmp`.
 
     git clone --filter=blob:none https://github.com/YOUR-NAME/garage && cd garage
     git switch -c fix/bleed-order

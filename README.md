@@ -77,7 +77,7 @@ You can also try on a few parts, such as a roll bar or a different gauge cluster
 
 ### Just give a scan
 
-Scan your car with your phone and [share the scan here](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml). That's all. Anyone with an agent can then build the car from it, and you're named as the one who scanned it.
+Scan your car with your phone and [share the scan here](https://github.com/iprotsiuk/garage/issues/new?template=2-car.yml), with a free GitHub account. That's all. Anyone with an agent can then build the car from it, and you're named as the one who scanned it.
 
 ### Build it with your agent
 

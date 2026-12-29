@@ -23,7 +23,7 @@ A car is two folders and one line:
 |---|---|
 | `cars/KEY/data/`, `cars/KEY/model/` | What the app loads: parts, jobs, specs, and the 3D files |
 | `car-src/KEY/` | The scripts that build the 3D files, and a README with your sources |
-| `cars/index.js` | The list of cars. `new-car.mjs` writes the line |
+| `cars/index.js` | The list of cars. `new-car.mjs` writes the line, at the end. The app opens on the first car, so leave that one first |
 
 The first car, the 2005 Mazdaspeed MX-5, is in `cars/mx5-mazdaspeed-2005/`. Use it as the example for jobs and steps. Don't copy its values: a torque from another car is a wrong torque.
 
@@ -101,10 +101,11 @@ Everything here runs from Python, so an agent can do it without opening Blender.
     m.picture('/tmp/model.png'); m.picture('/tmp/scan.png', scan)
     m.export('/tmp/base.glb')
 
-Put in your car's numbers, then look at both pictures side by side and correct until they agree. That is already enough for a first pull request. After that, go on part by part: glass, lights, mirrors, then what the first job touches.
+Put in your car's numbers, then look at both pictures side by side and correct until they agree. That is already enough for a first pull request. `m.body` closes what is open on top: for the bed of a pickup, see how `car-src/chevrolet-silverado-1500-2013/build.py` does it. After that, go on part by part: glass, lights, mirrors, then what the first job touches.
 
 **How to build one more part:** find its place and size in the scan (`scan.py look SCAN.glb OUT --at X,Y,Z --size S` draws a close-up) and its shape in photos and the manual. Build it in `build.py` from simple shapes with `m.add(name, points, faces, m.material(...))` or any `bpy` tool, look at a picture from close up (`m.picture(path, eye=..., look=...)`), and correct it. `m.at(x, y, z)` turns app coordinates into Blender's. If you or your user prefer to work in Blender itself, there is an official [MCP server](https://www.blender.org/lab/mcp-server/) that lets an agent use it.
 
+- Starting from a mesh that someone else made? Only if its license allows it, such as CC BY, and you can tell who really made it: free sites also have copies from games. Settle that before you build on it, and name it in `THIRD-PARTY.md`.
 - Commit the scripts, so that others can change the parts. Blender files aren't taken: they are stored in Git LFS, and GitHub accepts none from forks. How 3D files are stored: `docs/3d-files.md`.
 - Every part that comes off, turns or is adjusted in a step is its own object with its own name, down to each group of bolts. What never comes off can be one object.
 - The number of bolts, nuts and clamps has to be right. A shape can be an estimate; then say so in your README.

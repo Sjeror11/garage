@@ -11,7 +11,8 @@ const total=await g.evaluate(async()=>{const C=(await import('/'+garage.at+'data
  for(const p in P)if(!P[p].hidden&&!P[p].spare)T.push(['part '+p,()=>garage.openPart(p)]);
  let home=0;window.openPages=async(from,of,n)=>{const bad=[];for(let i=from;i<T.length&&n--;i+=of){const[name,go,open]=T[i];try{if(name.startsWith('part ')&&!home++)garage.home();go();const s=$('sheet'),nav=s.querySelector('nav'),V=$('view').getBoundingClientRect(),say=x=>bad.push(name+': '+x);
   for(const e of document.querySelectorAll('#side *,#detail *'))if(e.scrollWidth>e.clientWidth+9&&e.clientWidth&&e.checkVisibility()&&getComputedStyle(e).display!='inline'&&!e.closest('svg')){say('too wide '+(e.id||e.className||e.tagName)+' '+e.textContent.slice(0,40));break}
-  if(nav&&!nav.hidden){const r=nav.getBoundingClientRect();if(r.bottom>innerHeight+1||r.height<40)say('buttons out of sight')}
+  // a part's page hides the sheet, but the buttons of the step before it are still in there
+  if(nav&&!nav.hidden&&(nav.checkVisibility()||!name.startsWith('part '))){const r=nav.getBoundingClientRect();if(r.bottom>innerHeight+1||r.height<40)say('buttons out of sight')}
   const now=$('now');if(now&&now.scrollHeight>now.clientHeight+2)say('step text scrolls by '+(now.scrollHeight-now.clientHeight));
   // the list of steps is folded; on a few pages of each job it is opened to see that the current step is in sight
   const list=open&&$('outline').closest('details');if(list){const turn=on=>new Promise(r=>{list.addEventListener('toggle',r,{once:true});list.open=on});await turn(true);const a=list.querySelector('[aria-current]').getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<list.firstChild.getBoundingClientRect().bottom-1||a.bottom>b.bottom+1)say('current step not in the list view');await turn(false)}

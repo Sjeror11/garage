@@ -17,6 +17,7 @@ Wherever a field takes `'driver'` or `'passenger'`, `'driver'` means the car's l
 | `file` | Key in `areas.js`. Left out: `base`, which always loads |
 | `area` | Only if it differs from the area of its file |
 | `specs` | `[label, value]`, or `[label, value, 'check']` for what isn't confirmed on a real car |
+| `manual` | Pages of the car's manual on lemon-manuals.la that its torque or number comes from, `[6219, 5072]`. Also on a step whose torque belongs to no part. For readers of the data: the app doesn't show it |
 | `axis` | Points out of the head of what gets turned. Needed for `motion: { kind: 'turn' }` |
 | `head` | `{ at, size }`: the visible end of a long bolt, for its arrow |
 | `anchor` | Where its label sits, if not in its middle |
@@ -63,7 +64,7 @@ A procedure is a block of steps with a `name`. It can have `safety` (keys of `sa
 
 **Tools.** Name everything the step needs: extension, helper, flashlight, jack. A `?` after the id, as in `'socket14?'`, means the size isn't confirmed on a real car. Manuals rarely give socket sizes, so most have one. The app makes the list for the job from its steps.
 
-**Torque.** Every step that tightens something has `['Torque', '28–38 ft-lb (38–51 N·m)']` or `['Torque', '23–30 in-lb (2.5–3.4 N·m)']`. No value in the manual: `'No value given. Snug, by hand'`. Never a guess.
+**Torque.** Every step that tightens something has `['Torque', '28–38 ft-lb (38–51 N·m)']` or `['Torque', '23–30 in-lb (2.5–3.4 N·m)']`. No value in the manual: `'No value given. Snug, by hand'`. Never a guess. Copy the figures as printed, both units, and put the page in `manual`.
 
 **Views follow their part.** Write `view`, `label`, `motion` and the like as coordinates, then run this. It adds `was`, the place of the part, and the view moves along when the part does:
 
