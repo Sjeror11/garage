@@ -101,7 +101,7 @@ Release what is on main:
     ./update.py publish "What changed" --page 1798289184-53b6
 
 1. In a clone on `main`. `--page` is the version id that the app page has now. It takes GitHub's result if that content has already passed, checks it here in a minute if not, saves the version and prints what to publish.
-2. Publish with the artifact tool, then `./update.py live v7 --page NEW_VERSION_ID`.
+2. Publish with the artifact tool, then `./update.py live v7 --page NEW_VERSION_ID --news "..." --news "..."`: 3 to 5 plain lines on what is new for people who use the app, with the GitHub name of whoever outside built it. GitHub then tags the version and writes its release from these lines, which stand in its row of `VERSIONS.md`. Tags can't be moved.
 3. To put an older version back on the page: `./update.py back v6`, then step 2. To undo one job: `git revert -m 1 COMMIT` on main, then release.
 
 Something on main isn't ready for the public page? Branch from the last released commit, take only the files that are ready from main, commit them as `v7: What changed` with the row in `VERSIONS.md`, and check that content. Merge the branch into main with `--no-ff`, leaving main's other files as they are. Then `./update.py back v7` prints what to publish, and step 2 follows.

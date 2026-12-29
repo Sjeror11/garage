@@ -9,7 +9,8 @@
   ./update.py release                             on GitHub, after each merge: copy new 3D files from Git LFS to the release that everyone downloads from
   ./update.py busy                                model files that open branches are changing
   ./update.py back v3                             print what to publish to get v3 back on the app page
-  ./update.py live v3 --page ID                   after publishing: note in VERSIONS.md that v3 is on the app page, and the version id it got there
+  ./update.py live v3 --page ID --news "..."      after publishing: note in VERSIONS.md that v3 is on the app page, the version id it got there, and what is new for users, one --news a line
+  ./update.py notes                               on GitHub, after that: tag the live version and write its release from its row in VERSIONS.md
   ./update.py list                                versions, and which one is live
 
 --commit "What changed: path path"   put these paths in a commit of their own. Repeat it: one commit per job, fix or tool.
@@ -23,6 +24,7 @@ if os.name == 'nt' and not sys.flags.utf8_mode:                                 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGE = {'slug': '341302d6-9b11-43c9-90df-47ff10bf3afe', 'artifact_title': 'garage', 'shared_live': 'public'}
+LINK = 'https://claude.ai/artifact/7RxhpNPdJeXdHXUJUYG62h'
 FIRST = 'mx5-mazdaspeed-2005'                                                        # the car the app opens with. Its 3D files are in Git LFS and its Blender sources have checks
 CAR, SOURCES = f'cars/{FIRST}', f'car-src/{FIRST}'
 JOINS = f'{CAR}/data/joins.js'
@@ -206,6 +208,19 @@ def release():
     if wrong := [x[0] for oid, x in want.items() if there.get(oid) != f'sha256:{oid}']:
         stop(f'not in the release, or damaged there: {", ".join(wrong)}')
     print(f'{len(new)} new 3D files in the release, {len(want)} in all')
+
+
+def notes():
+    """Tags the version on the app page and writes its GitHub release. Runs in .github/workflows/release-notes.yml."""
+    v = live()
+    at = versions()[v]
+    what, *news = re.search(rf'^\| {v} \| [^|]* \| (.*) \|$', open(f'{ROOT}/VERSIONS.md').read(), re.M)[1].split('<br>')
+    text = '\n'.join(f'- {n}' for n in news or [what]) + f'\n\nOpen the app: {LINK}'
+    if not git('ls-remote', 'origin', f'refs/tags/{v}').strip():                      # a tag can't be moved or deleted here
+        git('push', '-q', 'origin', f'{at}:refs/tags/{v}')
+    there = not run('gh', 'release', 'view', v, '--repo', REPO, ok=True).returncode
+    run('gh', 'release', 'edit' if there else 'create', v, '--repo', REPO, '--verify-tag', '--latest', '--title', v, '--notes', text)
+    print(f'{v} is tagged at {at[:7]} and has its release')
 
 
 def released():
@@ -730,10 +745,11 @@ def publish_list(v):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('do', choices=['check', 'approve', 'publish', 'save', 'models', 'release', 'busy', 'back', 'live', 'list', 'ci'])
+    a.add_argument('do', choices=['check', 'approve', 'publish', 'save', 'models', 'release', 'notes', 'busy', 'back', 'live', 'list', 'ci'])
     a.add_argument('what', nargs='*')
     a.add_argument('--read-by', dest='reader', default='')
     a.add_argument('--page', default='')
+    a.add_argument('--news', action='append', default=[])
     a.add_argument('--commit', action='append', default=[])
     a.add_argument('--model', action='store_true')
     a.add_argument('--accept', action='store_true')
@@ -742,6 +758,8 @@ def main():
         return models(a.what or [f'{CAR}/model'])
     if a.do == 'release':
         return release()
+    if a.do == 'notes':
+        return notes()
     if a.do == 'busy':
         return busy()
     if a.do == 'ci':
@@ -781,6 +799,9 @@ def main():
                 stop(f'--commit "{message}": there is no {p}')
     if a.do == 'live':
         edit_versions(lambda t: re.sub(r'^Live: .*', f'Live: {a.what}' + f', page {a.page}' * bool(a.page), t, flags=re.M))
+        if a.news:
+            news = ''.join('<br>' + n.replace('|', '/') for n in a.news)
+            edit_versions(lambda t: re.sub(rf'^(\| {a.what} \| [^|]* \| )(.*?)(<br>.*)? \|$', lambda m: m[1] + m[2] + news + ' |', t, flags=re.M))
         if git('status', '--porcelain').strip():
             git('add', 'VERSIONS.md')
             commit(f'{a.what} is live')
