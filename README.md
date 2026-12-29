@@ -21,6 +21,7 @@ Pick your car and a job, and the app walks you through every step on a 3D model 
 | 2004 Volvo XC70 D5 AWD | Body, wheels, engine bay and rear axle, no jobs yet | [@wkumik](https://github.com/wkumik) |
 | 1995 GMC Sonoma Extended Cab, 4.3L | Body from a scan, engine bay, underbody, 20 jobs and the wiring | [@RivasMario](https://github.com/RivasMario) |
 | 2023 Ram 1500 Big Horn Crew Cab 4x4, 5.7L HEMI eTorque | The whole truck inside and out, built from published sizes, 28 jobs | The truck’s owner |
+| 2014 Jeep Wrangler Unlimited, 3.6L | Body, wheels and 15 wiring circuits, built from published sizes, no jobs yet | The Jeep’s owner |
 
 Have one of these, or any other car? [Add the job it needs next](#add-the-job-your-own-car-needs-next).
 
@@ -29,6 +30,7 @@ Have one of these, or any other car? [Add the job it needs next](#add-the-job-yo
 | Car | Where it stands |
 |---|---|
 | 2007 Audi A3 Sportback 1.9 TDI | Someone wants to build it, starting with the oil change: [join in](https://github.com/iprotsiuk/garage/issues/17) |
+| Škoda Citigo | Someone who fixes cars for a living has guides for it, a scan or photos come next: [join in](https://github.com/iprotsiuk/garage/issues/77) |
 | **Yours** | [Give a scan or build it](#add-your-car). Every car is welcome, common or odd |
 
 Want a car in here that you can't scan? [Say which one](https://github.com/iprotsiuk/garage/issues/new/choose), and maybe someone who has it picks it up.
