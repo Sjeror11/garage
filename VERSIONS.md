@@ -1,6 +1,6 @@
 # Versions
 
-Live: v42, page 1798524836-40fa
+Live: v43, page 1798568152-47e0
 
 `Live` is the version on the app page. Each version ends with a commit named after it, for example `v2: ...` (v1 is the first commit). How to save one or go back: `./update.py --help`. Times are UTC. The history in git starts at v28, so `back` can't go further back than that.
 
@@ -48,4 +48,4 @@ Live: v42, page 1798524836-40fa
 | v40 | 2026-12-29 04:08 | Layout and touch controls for phones and tablets. Not released: it is being tried on a phone first |
 | v41 | 2026-12-29 04:14 | Torque values and part numbers from the service manual. Made from v39, without v40 |
 | v42 | 2026-12-29 05:59 | Phone and tablet layout, clearer Miata job steps, parts fade out as they come off, the 1995 GMC Sonoma, and who built each car<br>A layout for phones and tablets. A tap shows a part's name first, and Hide takes away what is in front.<br>New car: the 1995 GMC Sonoma Extended Cab, with 20 jobs and its wiring. Built by RivasMario.<br>The Miata's engine jobs have clearer steps, with the battery, jacking and oil level checks that were missing.<br>A part that comes off in a step fades out instead of passing through other parts.<br>The Cars screen says who built each car. |
-| v43 | 2026-12-29 18:14 | The 2023 Ram 1500, a car that turns much more smoothly, and a small * for what is still to confirm |
+| v43 | 2026-12-29 18:14 | The 2023 Ram 1500, a car that turns much more smoothly, and a small * for what is still to confirm<br>New car: the 2023 Ram 1500 Big Horn crew cab, inside and out, with 28 jobs from oil and brakes to coolant and battery. Built by the truck's owner.<br>The car turns much more smoothly, above all on phones and with the body hidden.<br>What nobody has confirmed on a real car yet now has a small * instead of a boxed label.<br>Two wiper checks of the 1995 GMC Sonoma are shorter and fit on the screen. |
