@@ -440,7 +440,7 @@ def check_cars():
             bad.append(f'cars/{k}/model: {sum(size.values()):.0f} MB, {CAR_ALL} is the most for one car')
     keys = [c['id'] for c in cars()]
     bad += [f'cars/index.js: {k} is there twice' for k in {k for k in keys if keys.count(k) > 1}]
-    bad += [f'cars/{d} is not in cars/index.js' for d in os.listdir(f'{ROOT}/cars') if os.path.isdir(f'{ROOT}/cars/{d}') and d not in keys]
+    bad += [f'cars/{d} is not in cars/index.js' for d in os.listdir(f'{ROOT}/cars') if os.path.isdir(f'{ROOT}/cars/{d}') and d not in (*keys, 'shared')]
     return bad, []
 
 

@@ -1,0 +1,32 @@
+# The checks work on Windows too, which many contributors use. Runs only when the checks themselves change, with one small car: checks.yml looks at the rest.
+name: Windows
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'update.py', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['scripts/**', 'update.py', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          lfs: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # one car has changed since "main", so that is the one that gets checked, data and every page
+      - shell: bash
+        run: |
+          git update-ref refs/remotes/origin/main HEAD
+          echo "// changed" >> cars/volvo-xc70-2004/data/menu.js
+          env -u GITHUB_ACTIONS python update.py check       # as on a contributor's computer

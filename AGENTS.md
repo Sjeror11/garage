@@ -55,6 +55,7 @@ In all guides `data/` and `model/` are in the car's folder, `cars/KEY/`. The exa
 | `data/parts.js`, `data/details.js`, and the same in `data/JOB/` | Parts with their 3D nodes and values, and what each one does |
 | `data/checks.js`, `data/JOB/checks.js` | Jobs that find the cause first |
 | `data/safety.js`, `data/tools.js`, `data/menu.js` | Safety notes, tools, and the group each job is listed in |
+| `cars/shared/` | What all cars use: common tools, safety notes true for any car, wire colors. Torques, part numbers and steps stay with the car |
 | `data/areas.js`, `data/fitted.js`, `data/mods.js` | 3D files, places where different parts fit, mods |
 | `js/`, `app.css`, `index.html` | The app |
 | `model/` | 3D files the app loads, listed in `data/areas.js` |
