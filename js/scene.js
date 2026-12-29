@@ -15,7 +15,10 @@ export function envScene(){
 export function setup(renderer){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(envScene(),.03).texture;scene.environmentIntensity=1.15;scene.background=new THREE.Color(0x17181a);
+  const scene=new THREE.Scene();scene.environmentIntensity=1.15;
+  // made again when the graphics chip has forgotten everything, as phones do with a page in the background
+  const sky=()=>{scene.environment=new THREE.PMREMGenerator(renderer).fromScene(envScene(),.03).texture};sky();renderer.domElement.addEventListener('webglcontextrestored',sky);
+  scene.background=new THREE.Color(0x17181a);
   const k=new THREE.DirectionalLight(0xfff8ee,1.25);k.position.set(-3.5,12,4.5);k.target.position.set(0,-2,0);k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:2,far:26});k.shadow.radius=5;k.shadow.bias=-.0006;k.shadow.normalBias=.02;scene.add(k,k.target);
   // turn the daylight around the place that is shown
   scene.userData.aim=({at,turn,reach=9})=>{Object.assign(k.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,far:26+reach});k.shadow.camera.updateProjectionMatrix();const a=turn*Math.PI/180;k.target.position.set(...at);k.position.set(-3.5,14,4.5).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(k.target.position);scene.environmentRotation.set(0,a,0);k.target.updateMatrixWorld()};
